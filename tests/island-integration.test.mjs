@@ -159,8 +159,12 @@ test("full-page popup keeps catch detail, photos and back navigation inside the 
   const unmount = await mount(IslandPopup, { initialHref: "/journal", onClose() {} });
   try {
     assert.ok(document.querySelector('.island-popup').open);
+    assert.equal(document.querySelectorAll('.island-popup-header button').length, 1);
+    assert.ok(document.querySelector('[aria-label="關閉收藏，返回小島"]'));
     await act(async () => document.querySelector('a[href="/catches/record"]').click());
     assert.equal(document.querySelector('.island-popup-header h2').textContent, '漁獲詳情');
+    assert.equal(document.querySelectorAll('.island-popup-header button').length, 1);
+    assert.equal(document.querySelector('[aria-label="關閉收藏，返回小島"]'), null);
     assert.equal(document.querySelector('.fl-original img').getAttribute('src'), '/api/media/photo-fixture');
     assert.deepEqual(navigation, []);
     assert.equal(window.location.pathname, '/');

@@ -53,10 +53,12 @@ export function IslandPopup({ initialHref, onClose }: { initialHref: string; onC
   return (
     <dialog ref={dialog} className="island-popup" aria-label={title} onClickCapture={intercept}
       onCancel={(event) => { if (event.target !== event.currentTarget) return; event.preventDefault(); if (!busy) onClose(); }}>
+      <div className="island-sheet-handle" aria-hidden="true" />
       <header className="island-popup-header">
-        <button type="button" disabled={busy || history.length < 2} aria-label="返回上一個收藏畫面" onClick={() => setHistory((previous) => previous.slice(0, -1))}><ArrowLeft size={18} /></button>
         <h2>{title}</h2>
-        <button type="button" disabled={busy} aria-label="關閉收藏，返回小島" onClick={onClose}><X size={21} /></button>
+        <button type="button" disabled={busy} aria-label={history.length > 1 ? "返回上一個收藏畫面" : "關閉收藏，返回小島"} onClick={() => history.length > 1 ? setHistory((previous) => previous.slice(0, -1)) : onClose()}>
+          {history.length > 1 ? <ArrowLeft size={20} /> : <X size={20} />}
+        </button>
       </header>
       <div ref={body} className="island-popup-body">
         <ContentNavigationProvider value={{ path, push: (next) => navigate(next), replace: (next) => navigate(next, true) }}>

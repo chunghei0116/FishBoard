@@ -711,49 +711,79 @@
 .island-service-notice { position:absolute; top:80px; left:20px; right:20px; z-index:5; margin:0 auto; max-width:560px; padding:12px 16px; border-radius:10px; background:#fff5e8; color:#78462d; font-size:13px; }
 .island-service-notice a { text-decoration:underline; }
 
-/* The native top-layer dialog keeps the game mounted and independent of content scrolling. */
+/* Coastal sheets keep the island visible and the original native focus trap. */
 .island-popup {
-  --island-popup-bar: calc(56px + env(safe-area-inset-top, 0px));
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  background: var(--fl-bg);
-  color: var(--fl-text);
+  --island-popup-bar: 64px;
+  --fl-bg: #f5f3eb; --fl-surface: #fffdf6; --fl-text: #263f43;
+  --fl-muted: #667e7d; --fl-border: #dce2d6; --fl-blue: #276778;
+  position: fixed; inset: auto 0 0; width: 100%; max-width: none;
+  height: 94dvh; max-height: calc(100dvh - max(24px, env(safe-area-inset-top)));
+  margin: 0; padding: 0; border: 1px solid #fffdf699; border-bottom: 0;
+  border-radius: 28px 28px 0 0; overflow: hidden;
+  background: var(--fl-bg); color: var(--fl-text);
+  box-shadow: 0 -16px 64px #183d4830;
   font-family: "Avenir Next", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  -webkit-user-select: text;
-  user-select: text;
-  -webkit-touch-callout: default;
+  user-select: text; -webkit-user-select: text; -webkit-touch-callout: default;
 }
-.island-popup[open] { display: flex; flex-direction: column; }
-.island-popup::backdrop { background: #14382d55; }
-.island-popup-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-shrink: 0;
-  height: var(--island-popup-bar);
-  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
-  background: var(--fl-surface);
-  border-bottom: 1px solid var(--fl-border);
-  z-index: 1200;
+.island-popup[open] { display: flex; flex-direction: column; animation: island-sheet-in .32s cubic-bezier(.22,1,.36,1); }
+.island-popup::backdrop { background: #173e484d; backdrop-filter: blur(3px); }
+.island-sheet-handle { width: 36px; height: 4px; border-radius: 8px; background: #b8c7bd; margin: 10px auto 0; flex-shrink: 0; }
+.island-popup-header { display:flex; align-items:center; gap:14px; flex-shrink:0; min-height:var(--island-popup-bar); padding: 4px max(24px, env(safe-area-inset-right)) 10px max(24px, env(safe-area-inset-left)); border-bottom:1px solid var(--fl-border); }
+.island-popup-header h2 { flex:1; margin:0; font-size:18px; font-weight:700; letter-spacing:.03em; }
+.island-popup-header button { display:grid; place-items:center; width:44px; height:44px; border:1px solid #d4ded3; border-radius:15px; background:#e9eee4; color:#315b60; cursor:pointer; transition:background .2s, transform .2s; }
+.island-popup-header button:hover { background:#dce8dc; transform:translateY(-1px); }
+.island-popup-header button:disabled { opacity:.35; transform:none; }
+.island-popup-header button:focus-visible { outline:2px solid var(--fl-blue); outline-offset:3px; }
+.island-popup-body { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding-bottom:env(safe-area-inset-bottom); }
+.island-popup .fl-app-shell { min-height:calc(94dvh - 78px); }
+.island-popup .fl-sidebar { height:calc(94dvh - 78px); background:#edf0e6; }
+.island-popup .fl-back { display:none; }
+.island-popup .fl-app-header { background:#fffdf680; }
+.island-popup :is(.fl-panel,.fl-card,.fl-stat,.fl-settings-card) { border-radius:18px; box-shadow:0 3px 0 #dce2d650; }
+.island-popup :is(.fl-primary,.fl-mobile-add) { background:#276778; color:#fffdf6; box-shadow:0 3px 0 #174955; }
+.island-popup .fl-nav-link.is-active { background:#dfeade; color:#285861; }
+.island-popup .fl-mobile-nav { background:#fffdf6; border-color:#dce2d6; }
+.island-popup .fl-nav-indicator { background:#e1ebdf; }
+body:has(.island-popup[open]) { overflow:hidden; }
+/* Native nested forms share the same bottom edge and never cover the top gap. */
+:is(.fl-catch-dialog,.fl-confirm-dialog,.fl-loading-dialog) {
+  --fl-bg:#f5f3eb; --fl-surface:#fffdf6; --fl-text:#263f43; --fl-muted:#667e7d; --fl-border:#dce2d6; --fl-blue:#276778;
+  inset:auto 0 0; margin:0 auto; width:100%; max-width:none;
+  border:1px solid #dce2d6; border-bottom:0; border-radius:28px 28px 0 0;
+  background:#fffdf6; color:#263f43; box-shadow:0 -16px 64px #183d4830;
 }
-.island-popup-header h2 { flex: 1; margin: 0; font-size: 15px; font-weight: 650; }
-.island-popup-header button {
-  display: grid; place-items: center; width: 44px; height: 44px;
-  border: 1px solid var(--fl-border); border-radius: 50%; background: var(--fl-surface); color: var(--fl-text);
+.fl-catch-dialog { height:94dvh; max-height:calc(100dvh - max(24px, env(safe-area-inset-top))); }
+:is(.fl-confirm-dialog,.fl-loading-dialog) { max-height:85dvh; padding-bottom:max(24px, env(safe-area-inset-bottom)); }
+:is(.fl-catch-dialog,.fl-confirm-dialog,.fl-loading-dialog)[open] { animation:island-sheet-in .32s cubic-bezier(.22,1,.36,1); }
+:is(.fl-catch-dialog,.fl-confirm-dialog,.fl-loading-dialog)::backdrop { background:#173e484d; backdrop-filter:blur(3px); }
+.fl-catch-dialog .fl-dialog-handle { display:block; width:36px; height:4px; margin:10px auto; border-radius:8px; background:#b8c7bd; flex-shrink:0; }
+.fl-catch-dialog :is(.fl-dialog-header,.fl-dialog-body,.fl-dialog-footer) { width:100%; max-width:860px; margin-inline:auto; }
+.fl-catch-dialog .fl-dialog-header { background:transparent; }
+.fl-catch-dialog .fl-dialog-close { border-radius:15px; background:#e9eee4; color:#315b60; }
+.fl-catch-dialog .fl-dialog-footer { padding-bottom:max(20px, env(safe-area-inset-bottom)); background:#fffdf6; }
+:is(.fl-catch-dialog,.fl-confirm-dialog) .fl-primary { background:#276778; color:#fffdf6; }
+.fl-loading-dialog .fl-save-popup { max-width:480px; margin:auto; background:transparent; color:#263f43; box-shadow:none; }
+.fl-confirm-dialog { padding:28px max(24px, calc((100vw - 560px) / 2)) max(28px, env(safe-area-inset-bottom)); }
+@keyframes island-sheet-in { from { opacity:0; transform:translateY(45px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion: reduce) { :is(.island-popup,.fl-catch-dialog,.fl-confirm-dialog,.fl-loading-dialog)[open] { animation:none; } }
+.island-popup { --fl-soft:#e8eee2; --fl-glass:#fffdf6ed; }
+.island-popup .fl-home { --fh-ink:#263f43; --fh-deep:#276778; }
+.island-popup :is(.fl-brand-mark,.fl-mobile-add) { background:#276778; }
+.island-popup :is(.fl-species-card,.fl-species-hero,.fl-original,.fl-detail-pixel,.fl-settings section,.fl-gear-stage) { border-radius:20px; border-color:var(--fl-border); }
+.island-popup .fl-species-card { background:var(--fl-surface); box-shadow:0 4px 0 #cdd8c733; }
+.island-popup .fl-species-card:hover { border-color:#90ada0; }
+.fl-catch-dialog .fl-form { flex:1; }
+.fl-catch-dialog .fl-dialog-body { flex:1; }
+.fl-catch-dialog .fl-dialog-close { width:44px; height:44px; }
+.fl-catch-dialog .fl-dialog-header h2 { font-family:inherit; font-weight:700; letter-spacing:.03em; }
+.fl-loading-dialog .fl-saving-water { background:#e5efe4; border-color:#cbdccc; }
+.fl-loading-dialog .fl-saving-fish > path:first-child { fill:#397889; }
+[data-theme="dark"] :is(.island-popup,.fl-catch-dialog,.fl-confirm-dialog,.fl-loading-dialog) {
+  --fl-bg:#192d31; --fl-surface:#243b3e; --fl-text:#f1efdf; --fl-muted:#b2c5bd; --fl-border:#405954; --fl-blue:#91c9cd; --fl-soft:#304b47; --fl-glass:#243b3eed;
+  background:var(--fl-bg); color:var(--fl-text); border-color:var(--fl-border);
 }
-.island-popup-header button:disabled { opacity: .35; }
-.island-popup-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-.island-popup .fl-app-shell { min-height: calc(100dvh - var(--island-popup-bar)); }
-.island-popup .fl-sidebar { height: calc(100dvh - var(--island-popup-bar)); }
-
-body:has(.island-popup[open]) { overflow: hidden; }
-
-.island-popup-header button:focus-visible { outline:2px solid var(--fl-blue); outline-offset:2px; }
+[data-theme="dark"] .island-popup .fl-home { --fh-ink:#f1efdf; --fh-deep:#91c9cd; }
+[data-theme="dark"] .island-popup :is(.fl-sidebar,.fl-mobile-nav,.fl-app-header) { background:var(--fl-surface); }
+[data-theme="dark"] :is(.island-popup-header button,.fl-catch-dialog .fl-dialog-close,.island-popup .fl-nav-link.is-active,.island-popup .fl-nav-indicator) { background:#36534e; color:#e5eedf; border-color:#4d6861; }
+[data-theme="dark"] .fl-catch-dialog .fl-dialog-footer { background:var(--fl-bg); }
+[data-theme="dark"] .fl-loading-dialog .fl-save-popup { color:var(--fl-text); }

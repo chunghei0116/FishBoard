@@ -86,6 +86,15 @@ export function createAngler() {
   cylinder(head, "HatBand", 0.313, 0.325, 0.052, "band", [0, 0.3, -0.012], 8, 0.96);
   box(head, "HatBadge", [0.072, 0.046, 0.018], "brass", [-0.16, 0.31, 0.268]);
 
+  // Field gear follows the existing torso rig without adding animation channels.
+  cylinder(torso, "CompassCase", 0.045, 0.045, 0.025, "brass", [0.15, 0.14, 0.22], 8).rotation.x = Math.PI / 2;
+  box(torso, "CompassNeedle", [0.012, 0.055, 0.012], "ink", [0.15, 0.14, 0.24]);
+  for (const side of [-1, 1]) {
+    box(torso, `PocketButton${side}`, [0.025, 0.025, 0.012], "brass", [side * 0.153, -0.035, 0.258]);
+    box(head, `HatStitch${side}`, [0.06, 0.012, 0.018], "white", [side * 0.12, 0.45, 0.25]);
+  }
+  cylinder(torso, "WaterFlask", 0.055, 0.055, 0.21, "shirt", [0.245, -0.12, -0.26], 8);
+  cylinder(torso, "FlaskCap", 0.04, 0.04, 0.04, "brass", [0.245, 0.005, -0.26], 8);
   // Compact canvas fishing bag with a visible flap and brass clasp.
   box(torso, "CanvasPack", [0.34, 0.38, 0.16], "bag", [0, -0.015, -0.27]);
   box(torso, "PackFlap", [0.37, 0.14, 0.065], "sand", [0, 0.11, -0.365]);
@@ -110,6 +119,7 @@ export function createAngler() {
     const foot = joint(knee, `Foot${index}`, [0, -0.34, 0]);
     box(foot, `DeckBoot${index}`, [0.19, 0.19, 0.3], "boots", [0, -0.105, 0.055]);
     box(foot, `BootSole${index}`, [0.2, 0.04, 0.315], "sole", [0, -0.195, 0.06]);
+    for (let lace = 0; lace < 3; lace++) box(foot, `BootLace${index}_${lace}`, [0.11, 0.012, 0.016], "sand", [0, -0.015 - lace * 0.018, 0.08 + lace * 0.035]);
     box(foot, `BootCuff${index}`, [0.195, 0.045, 0.2], "sand", [0, -0.025, 0.005]);
 
     const arm = joint(torso, `Arm${index}`, [side * 0.31, 0.21, 0]);
