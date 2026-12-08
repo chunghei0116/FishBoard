@@ -1,13 +1,23 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { MapPin, LoaderCircle, Check } from "lucide-react";
+import { MapPin, LoaderCircle, Check, Compass } from "lucide-react";
 import type { Place } from "@/lib/place-search";
+
+const QUICK_HK_STATIONS = [
+  { id: "lei-yue-mun", name: "鯉魚門", channel: "維多利亞港東口", lng: 114.236, lat: 22.287 },
+  { id: "kap-shui-mun", name: "汲水門", channel: "馬灣海峽", lng: 114.057, lat: 22.345 },
+  { id: "tung-lung", name: "東龍洲", channel: "藍塘海峽", lng: 114.285, lat: 22.256 },
+  { id: "sai-kung", name: "牛尾海", channel: "西貢內海", lng: 114.305, lat: 22.362 },
+  { id: "tolo-channel", name: "赤門海峽", channel: "吐露港", lng: 114.268, lat: 22.463 },
+  { id: "east-lamma", name: "東博寮海峽", channel: "港島南區", lng: 114.132, lat: 22.212 },
+] as const;
 
 type InitialLocation = {
   location: string;
   latitude?: number;
   longitude?: number;
 };
+
 export function LocationInput({ initial }: { initial?: InitialLocation } = {}) {
   const id = useId();
   const [value, setValue] = useState(initial?.location || "");
@@ -47,8 +57,6 @@ export function LocationInput({ initial }: { initial?: InitialLocation } = {}) {
   const open = focused && !selected && !composing && q.length >= 2;
 
   useEffect(() => {
-    // Safari touch taps can blur the input with a null relatedTarget before
-    // delivering click. Close only on a real interaction outside this field.
     function outside(event: Event) {
       if (
         event.target instanceof Node &&
@@ -114,6 +122,7 @@ export function LocationInput({ initial }: { initial?: InitialLocation } = {}) {
     setActive(-1);
     if (restoreFocus) input.current?.focus();
   }
+
   return (
     <div ref={field} className="fl-wide fl-location-field">
       <label htmlFor={id}>地點</label>
@@ -194,6 +203,44 @@ export function LocationInput({ initial }: { initial?: InitialLocation } = {}) {
       </div>
       <input type="hidden" name="latitude" value={selected?.latitude ?? ""} />
       <input type="hidden" name="longitude" value={selected?.longitude ?? ""} />
+
+      {!open && (
+        <div className="fl-station-quickpicks" role="group" aria-label="香港水域快捷座標">
+          <span className="fl-quickpick-label">
+            <Compass size={11} aria-hidden="true" />
+            快捷水域
+          </span>
+          {QUICK_HK_STATIONS.map((station) => {
+            const isActive =
+              selected?.latitude === station.lat &&
+              selected?.longitude === station.lng;
+            return (
+              <button
+                key={station.id}
+                type="button"
+                className={`fl-quickpick-chip${isActive ? " is-active" : ""}`}
+                onClick={() =>
+                  choose(
+                    {
+                      id: `station-${station.id}`,
+                      name: station.name,
+                      englishName: station.channel,
+                      address: station.channel,
+                      district: "香港水域",
+                      latitude: station.lat,
+                      longitude: station.lng,
+                    },
+                    false,
+                  )
+                }
+              >
+                {station.name}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {open && (
         <div className="fl-place-panel">
           {places.length > 0 && (
@@ -246,8 +293,6 @@ export function LocationInput({ initial }: { initial?: InitialLocation } = {}) {
                         ) > 8
                       )
                         return;
-                      // Commit on the actual tap, before a compatibility click
-                      // can be lost when mobile focus / keyboard changes layout.
                       event.preventDefault();
                       event.stopPropagation();
                       suppressClick.current = true;

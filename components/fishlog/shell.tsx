@@ -24,11 +24,11 @@ import Landing from "./landing";
 
 const AddCatch = dynamic(() => import("./add-catch"), { ssr: false });
 
-const items = [
+export const FISHLOG_NAV_ITEMS = [
   { href: "/", label: "香港水域", Icon: Waves },
   { href: "/journal", label: "漁獲日誌", Icon: NotebookPen },
   { href: "/collection", label: "魚種圖鑑", Icon: BookOpen },
-  { href: "/map", label: "釣獲地點", Icon: MapPin },
+  { href: "/map", label: "釣獲地圖", Icon: MapPin },
   { href: "/settings", label: "設定與裝備", Icon: Settings },
 ];
 
@@ -36,11 +36,11 @@ function Brand() {
   return (
     <Link href="/" className="fl-brand" aria-label="Fishboard 香港水域首頁">
       <span className="fl-brand-mark">
-        <Fish size={17} strokeWidth={1.8} aria-hidden="true" />
+        <Fish size={16} strokeWidth={1.9} aria-hidden="true" />
       </span>
       <span>
         <b>Fishboard</b>
-        <small>釣魚日和</small>
+        <small>HK WATERS</small>
       </span>
     </Link>
   );
@@ -61,7 +61,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     : path.startsWith("/catches") || path === "/add"
       ? "/journal"
       : path;
-  const activeLabel = items.find((item) => item.href === activeHref)?.label || "我的水域";
   const speciesCount = new Set(data.catches.map((c) => c.speciesId)).size;
 
   useEffect(() => {
@@ -104,8 +103,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
-  const navLinks = (mobile: boolean) =>
-    items.map(({ href, label, Icon }) => {
+  const navLinks = (mode: "desktop" | "drawer" | "mobile") =>
+    FISHLOG_NAV_ITEMS.map(({ href, label, Icon }) => {
       const active = activeHref === href;
       return (
         <Link
@@ -113,21 +112,32 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           href={href}
           aria-label={label}
           aria-current={active ? "page" : undefined}
-          className={"fl-nav-link" + (active ? " is-active" : "")}
+          className={
+            (mode === "desktop" ? "fl-top-nav-link" : "fl-nav-link") +
+            (active ? " is-active" : "")
+          }
           onClick={() => {
-            if (!mobile) setMenuOpen(false);
+            if (mode === "drawer") setMenuOpen(false);
           }}
         >
-          {mobile && active && (
+          {mode === "mobile" && active && (
             <motion.span
               className="fl-nav-indicator"
               layoutId="mobile-nav-indicator"
-              transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
+              transition={
+                reduced
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 420, damping: 34 }
+              }
             />
           )}
-          <Icon size={mobile ? 19 : 16} strokeWidth={1.8} aria-hidden="true" />
+          {mode !== "desktop" && (
+            <Icon size={mode === "mobile" ? 19 : 16} strokeWidth={1.8} aria-hidden="true" />
+          )}
           <span>{label}</span>
-          {!mobile && href === "/collection" && <small>{speciesCount}</small>}
+          {mode !== "mobile" && href === "/collection" && speciesCount > 0 && (
+            <small>{speciesCount}</small>
+          )}
         </Link>
       );
     });
@@ -155,7 +165,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <div className="fl-topbar-left">
             <button
               type="button"
-              className="fl-burger-btn"
+              className="fl-burger-btn fl-mobile-only-burger"
               aria-label={menuOpen ? "關閉功能選單" : "開啟功能選單"}
               aria-expanded={menuOpen}
               aria-controls="fl-burger-drawer"
@@ -164,8 +174,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               {menuOpen ? <X size={18} strokeWidth={1.9} /> : <Menu size={18} strokeWidth={1.9} />}
             </button>
             <Brand />
-            <span className="fl-topbar-sep" aria-hidden="true">/</span>
-            <span className="fl-topbar-title">{activeLabel}</span>
+            <nav className="fl-desktop-nav" aria-label="主要導覽">
+              {navLinks("desktop")}
+            </nav>
           </div>
           <div className="fl-header-actions">
             <ThemeSwitch />
@@ -174,7 +185,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               className="fl-primary fl-desktop-add"
               onClick={() => setAdding(true)}
             >
-              <Plus size={15} strokeWidth={2} />
+              <Plus size={15} strokeWidth={2.2} />
               新增漁獲
             </button>
           </div>
@@ -205,8 +216,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <X size={17} strokeWidth={1.9} />
             </button>
           </div>
-          <p className="fl-sidebar-label">功能導覽</p>
-          <nav aria-label="桌面主要導覽">{navLinks(false)}</nav>
+          <p className="fl-sidebar-label">NAVIGATION</p>
+          <nav aria-label="側欄主要導覽">{navLinks("drawer")}</nav>
           <div className="fl-drawer-actions">
             <button
               type="button"
@@ -216,7 +227,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 setAdding(true);
               }}
             >
-              <Plus size={15} strokeWidth={2} />
+              <Plus size={15} strokeWidth={2.2} />
               新增漁獲
             </button>
           </div>
@@ -260,10 +271,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           onFocus={() => setScrollVisibility({ path, hidden: false })}
           onClick={() => setAdding(true)}
         >
-          <Plus size={22} strokeWidth={1.9} aria-hidden="true" />
+          <Plus size={22} strokeWidth={2} aria-hidden="true" />
         </motion.button>
         <nav className="fl-mobile-nav" aria-label="手機主要導覽">
-          {navLinks(true)}
+          {navLinks("mobile")}
         </nav>
       </div>
       {adding && <AddCatch onClose={() => setAdding(false)} />}

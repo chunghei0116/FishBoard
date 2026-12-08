@@ -29,6 +29,7 @@ import { catchMarkerKey, speciesName } from "@/lib/fish-log";
 import {
   HK_WATER_STATIONS,
   evaluateAllStations,
+  evaluateStationCurrent,
   formatHKTime,
   sampleCurrentVector,
   type StationCurrent,
@@ -41,7 +42,7 @@ const NAV_ITEMS = [
   { href: "/", label: "香港水域", Icon: Waves },
   { href: "/journal", label: "漁獲日誌", Icon: NotebookPen },
   { href: "/collection", label: "魚種圖鑑", Icon: BookOpen },
-  { href: "/map", label: "釣獲地點", Icon: MapPin },
+  { href: "/map", label: "釣獲地圖", Icon: MapPin },
   { href: "/settings", label: "設定與裝備", Icon: Settings },
 ];
 
@@ -71,10 +72,29 @@ function spawnParticle(): Particle {
   };
 }
 
+function buildStationTideCurve(station: StationCurrent["station"], centerMs: number) {
+  const pts: Array<{ x: number; y: number; m: number; h: number }> = [];
+  for (let i = 0; i <= 24; i++) {
+    const offset = i - 6;
+    const sample = evaluateStationCurrent(station, centerMs + offset * 3_600_000);
+    const x = (i / 24) * 300;
+    const norm = (sample.tideMeters - 0.25) / 2.4;
+    const y = 62 - Math.max(0.08, Math.min(0.92, norm)) * 50;
+    pts.push({ x, y, m: sample.tideMeters, h: offset });
+  }
+  const line = pts
+    .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+    .join(" ");
+  const area = `${line} L300,66 L0,66 Z`;
+  const high = pts.reduce((a, b) => (b.m > a.m ? b : a), pts[0]);
+  const low = pts.reduce((a, b) => (b.m < a.m ? b : a), pts[0]);
+  return { line, area, now: pts[6], high, low };
+}
+
 export default function HKWatersDashboard() {
   const { user, data, login, config, loading } = useFishLog();
   const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  const isDark = resolvedTheme !== "light";
 
   const mapHost = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -84,6 +104,9 @@ export default function HKWatersDashboard() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [quickLocation, setQuickLocation] = useState<
+    { location: string; latitude: number; longitude: number } | undefined
+  >(undefined);
   const [selectedId, setSelectedId] = useState(HK_WATER_STATIONS[0].id);
   const [offsetHours, setOffsetHours] = useState<0 | 3 | 6>(0);
   const [flowRunning, setFlowRunning] = useState(true);
@@ -94,7 +117,6 @@ export default function HKWatersDashboard() {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [loginBusy, setLoginBusy] = useState(false);
 
-  // Refresh clock every 60 seconds
   useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now()), 60_000);
     return () => clearInterval(id);
@@ -110,6 +132,11 @@ export default function HKWatersDashboard() {
   const selected =
     snapshots.find((s) => s.station.id === selectedId) ?? snapshots[0];
 
+  const tideCurve = useMemo(
+    () => buildStationTideCurve(selected.station, targetMs),
+    [selected.station, targetMs],
+  );
+
   const mappedCatches = useMemo(() => {
     if (!user) return [];
     return data.catches.filter((c) => catchMarkerKey(c) !== null);
@@ -120,7 +147,6 @@ export default function HKWatersDashboard() {
     [data.catches],
   );
 
-  // Close drawer with Escape
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -130,7 +156,6 @@ export default function HKWatersDashboard() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  // Initialize MapLibre GL map
   useEffect(() => {
     let disposed = false;
     const abort = new AbortController();
@@ -177,7 +202,7 @@ export default function HKWatersDashboard() {
         instance.touchZoomRotate.disableRotation();
         instance.addControl(
           new M.NavigationControl({ showCompass: false }),
-          "top-left",
+          "bottom-left",
         );
 
         markers.clear();
@@ -227,11 +252,9 @@ export default function HKWatersDashboard() {
       mapRef.current?.remove();
       mapRef.current = null;
     };
-    // Re-init map cleanly on theme switch so MapLibre style updates reliably
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDark]);
 
-  // Update station pin visual bearings, speeds, and active state when data or selection changes
   useEffect(() => {
     for (const item of snapshots) {
       const btn = stationMarkersRef.current.get(item.station.id);
@@ -248,7 +271,6 @@ export default function HKWatersDashboard() {
     }
   }, [snapshots, selectedId, mapReady]);
 
-  // Sync user catch pins on the map when logged in
   useEffect(() => {
     let cancelled = false;
     async function syncCatches() {
@@ -285,7 +307,7 @@ export default function HKWatersDashboard() {
     };
   }, [mappedCatches, showCatches, data.species, mapReady, isDark]);
 
-  // Real-time canvas water current streamline particle layer synchronized to MapLibre projection
+  // Bioluminescent water current streamline particle layer
   useEffect(() => {
     const canvas = canvasRef.current;
     const host = mapHost.current;
@@ -296,7 +318,7 @@ export default function HKWatersDashboard() {
     if (!ctx) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const particles: Particle[] = Array.from({ length: 180 }, spawnParticle);
+    const particles: Particle[] = Array.from({ length: 220 }, spawnParticle);
     let rafId = 0;
 
     const syncSize = () => {
@@ -330,9 +352,9 @@ export default function HKWatersDashboard() {
       const w = host.clientWidth;
       const h = host.clientHeight;
       ctx.clearRect(0, 0, w, h);
-      const stroke = isDark ? "rgba(123, 192, 214, 0.55)" : "rgba(43, 124, 150, 0.45)";
+      const stroke = isDark ? "rgba(34, 211, 238, 0.65)" : "rgba(14, 116, 144, 0.48)";
       ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.5;
       for (const item of snapshotsRef.current) {
         const pt = instance.project([item.station.lng, item.station.lat]);
         const rad = (item.bearingDeg * Math.PI) / 180;
@@ -359,29 +381,30 @@ export default function HKWatersDashboard() {
       const w = host.clientWidth;
       const h = host.clientHeight;
       if (w && h && !document.hidden) {
-        // Gentle trail fade using destination-out so underlying MapLibre tiles stay crystal clear
         ctx.globalCompositeOperation = "destination-out";
-        ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.075)";
         ctx.fillRect(0, 0, w, h);
         ctx.globalCompositeOperation = "source-over";
 
-        ctx.lineWidth = 1.35;
+        ctx.lineWidth = 1.45;
         ctx.lineCap = "round";
 
         for (let i = 0; i < particles.length; i++) {
           let p = particles[i];
           const vec = sampleCurrentVector(p.lng, p.lat, snapshotsRef.current);
-          // Scale knots into subtle geographic drift per frame
-          p.lng += vec.u * 0.00052;
-          p.lat += vec.v * 0.00046;
+          p.lng += vec.u * 0.00054;
+          p.lat += vec.v * 0.00048;
           p.age += 1;
 
           const pt = instance.project([p.lng, p.lat]);
           if (p.prevX !== null && p.prevY !== null) {
-            const alpha = Math.min(0.7, 0.18 + vec.speedKnots * 0.25);
+            const alpha = Math.min(0.82, 0.22 + vec.speedKnots * 0.28);
+            const fast = vec.speedKnots >= 1.25;
             ctx.strokeStyle = isDark
-              ? `rgba(123, 192, 214, ${alpha.toFixed(2)})`
-              : `rgba(43, 124, 150, ${alpha.toFixed(2)})`;
+              ? fast
+                ? `rgba(52, 211, 153, ${alpha.toFixed(2)})`
+                : `rgba(34, 211, 238, ${alpha.toFixed(2)})`
+              : `rgba(14, 116, 144, ${alpha.toFixed(2)})`;
             ctx.beginPath();
             ctx.moveTo(p.prevX, p.prevY);
             ctx.lineTo(pt.x, pt.y);
@@ -426,12 +449,11 @@ export default function HKWatersDashboard() {
 
   return (
     <div className="hk-dashboard">
-      {/* Minimal Dashboard Top Bar with Left Burger Menu */}
       <header className="fl-topbar">
         <div className="fl-topbar-left">
           <button
             type="button"
-            className="fl-burger-btn"
+            className="fl-burger-btn fl-mobile-only-burger"
             aria-label={menuOpen ? "關閉功能選單" : "開啟功能選單"}
             aria-expanded={menuOpen}
             aria-controls="hk-burger-drawer"
@@ -441,13 +463,31 @@ export default function HKWatersDashboard() {
           </button>
           <Link href="/" className="fl-brand" aria-label="Fishboard 香港水域首頁">
             <span className="fl-brand-mark">
-              <Fish size={17} strokeWidth={1.8} aria-hidden="true" />
+              <Fish size={16} strokeWidth={1.9} aria-hidden="true" />
             </span>
             <span>
               <b>Fishboard</b>
-              <small>香港水域實況</small>
+              <small>HK WATERS</small>
             </span>
           </Link>
+          <nav className="fl-desktop-nav" aria-label="主要導覽">
+            {NAV_ITEMS.map(({ href, label }) => {
+              const active = href === "/";
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={"fl-top-nav-link" + (active ? " is-active" : "")}
+                >
+                  <span>{label}</span>
+                  {href === "/collection" && user && speciesCount > 0 && (
+                    <small>{speciesCount}</small>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
         <div className="fl-header-actions">
           <ThemeSwitch />
@@ -455,9 +495,12 @@ export default function HKWatersDashboard() {
             <button
               type="button"
               className="fl-primary fl-desktop-add"
-              onClick={() => setAdding(true)}
+              onClick={() => {
+                setQuickLocation(undefined);
+                setAdding(true);
+              }}
             >
-              <Plus size={15} strokeWidth={2} />
+              <Plus size={15} strokeWidth={2.2} />
               新增漁獲
             </button>
           ) : (
@@ -474,7 +517,6 @@ export default function HKWatersDashboard() {
         </div>
       </header>
 
-      {/* Left Slide-Over Burger Menu Drawer */}
       {menuOpen && (
         <div
           className="fl-drawer-backdrop"
@@ -491,11 +533,11 @@ export default function HKWatersDashboard() {
         <div className="fl-drawer-head">
           <Link href="/" className="fl-brand" onClick={() => setMenuOpen(false)}>
             <span className="fl-brand-mark">
-              <Fish size={17} strokeWidth={1.8} aria-hidden="true" />
+              <Fish size={16} strokeWidth={1.9} aria-hidden="true" />
             </span>
             <span>
               <b>Fishboard</b>
-              <small>釣魚日和</small>
+              <small>HK WATERS</small>
             </span>
           </Link>
           <button
@@ -507,8 +549,8 @@ export default function HKWatersDashboard() {
             <X size={17} strokeWidth={1.9} />
           </button>
         </div>
-        <p className="fl-sidebar-label">功能導覽</p>
-        <nav aria-label="主要導覽">
+        <p className="fl-sidebar-label">NAVIGATION</p>
+        <nav aria-label="側欄主要導覽">
           {NAV_ITEMS.map(({ href, label, Icon }) => {
             const active = href === "/";
             return (
@@ -521,7 +563,9 @@ export default function HKWatersDashboard() {
               >
                 <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                 <span>{label}</span>
-                {href === "/collection" && user && <small>{speciesCount}</small>}
+                {href === "/collection" && user && speciesCount > 0 && (
+                  <small>{speciesCount}</small>
+                )}
               </Link>
             );
           })}
@@ -533,10 +577,11 @@ export default function HKWatersDashboard() {
               className="fl-primary"
               onClick={() => {
                 setMenuOpen(false);
+                setQuickLocation(undefined);
                 setAdding(true);
               }}
             >
-              <Plus size={15} strokeWidth={2} />
+              <Plus size={15} strokeWidth={2.2} />
               新增漁獲
             </button>
           ) : (
@@ -555,18 +600,13 @@ export default function HKWatersDashboard() {
           <p>{user ? user.email || "私人日誌帳戶" : "登入後即可管理個人漁獲及像素圖鑑。"}</p>
           {user && (
             <div className="fl-sidebar-meta">
-              <span>
-                <strong>{data.catches.length}</strong>漁獲
-              </span>
-              <span>
-                <strong>{speciesCount}</strong>魚種
-              </span>
+              <span><strong>{data.catches.length}</strong>漁獲</span>
+              <span><strong>{speciesCount}</strong>魚種</span>
             </div>
           )}
         </div>
       </aside>
 
-      {/* Main Hong Kong Waters Real-Time Current Map Stage */}
       <main className="hk-map-stage">
         <div ref={mapHost} className="hk-map" aria-label="香港實時水流動向地圖" />
         <canvas ref={canvasRef} className="hk-current-canvas" aria-hidden="true" />
@@ -577,7 +617,6 @@ export default function HKWatersDashboard() {
           </div>
         )}
 
-        {/* Floating Bottom-Left Time & Flow Controls */}
         <div className="hk-dock-bar" role="region" aria-label="水流時間及顯示控制">
           <div className="hk-clock">
             <span className="hk-live-dot" aria-hidden="true" />
@@ -603,7 +642,7 @@ export default function HKWatersDashboard() {
             onClick={() => setFlowRunning((v) => !v)}
           >
             {flowRunning ? <Pause size={13} /> : <Play size={13} />}
-            <span>{flowRunning ? "水流動態" : "已暫停"}</span>
+            <span>{flowRunning ? "流線動態" : "已暫停"}</span>
           </button>
           {user && mappedCatches.length > 0 && (
             <button
@@ -618,14 +657,17 @@ export default function HKWatersDashboard() {
           )}
         </div>
 
-        {/* Selected Waterway Detail Panel */}
+        {/* Flighty-inspired Frosted Glass Telemetry HUD */}
         <section
           className={`hk-station-card${cardCollapsed ? " is-collapsed" : ""}`}
           aria-label="香港水域水流動向詳情"
         >
           <div className="hk-station-head">
             <div>
-              <span className="hk-station-channel">{selected.station.channel}</span>
+              <span className="hk-station-channel">
+                {selected.station.channel} · {selected.station.lat.toFixed(2)}°N,{" "}
+                {selected.station.lng.toFixed(2)}°E
+              </span>
               <h1>{selected.station.name}</h1>
             </div>
             <div className="hk-station-head-right">
@@ -643,12 +685,57 @@ export default function HKWatersDashboard() {
 
           {!cardCollapsed && (
             <>
+              <div className="hk-tide-curve" aria-label="24 小時潮汐推算曲線">
+                <div className="hk-tide-curve-meta">
+                  <span>24H TIDE CURVE</span>
+                  <small>
+                    高 {tideCurve.high.m.toFixed(2)}m · 低 {tideCurve.low.m.toFixed(2)}m
+                  </small>
+                </div>
+                <svg viewBox="0 0 300 66" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="hk-curve-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--fl-cyan)" stopOpacity="0.3" />
+                      <stop offset="100%" stopColor="var(--fl-cyan)" stopOpacity="0" />
+                    </linearGradient>
+                    <linearGradient id="hk-curve-stroke" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="var(--fl-cyan)" />
+                      <stop offset="100%" stopColor="var(--fl-emerald)" />
+                    </linearGradient>
+                  </defs>
+                  <path d={tideCurve.area} fill="url(#hk-curve-fill)" />
+                  <path
+                    d={tideCurve.line}
+                    fill="none"
+                    stroke="url(#hk-curve-stroke)"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1={tideCurve.now.x}
+                    y1="6"
+                    x2={tideCurve.now.x}
+                    y2="64"
+                    stroke="var(--fl-cyan)"
+                    strokeWidth="1"
+                    strokeDasharray="2 3"
+                    opacity="0.55"
+                  />
+                  <circle
+                    cx={tideCurve.now.x}
+                    cy={tideCurve.now.y}
+                    r="3.8"
+                    fill="var(--fl-cyan)"
+                  />
+                </svg>
+              </div>
+
               <dl className="hk-metrics-grid">
                 <div>
                   <dt>流速</dt>
                   <dd>
                     <strong>{selected.speedKnots.toFixed(2)}</strong>
-                    <small>節 (kt)</small>
+                    <small>kt</small>
                   </dd>
                 </div>
                 <div>
@@ -697,12 +784,38 @@ export default function HKWatersDashboard() {
                   </button>
                 ))}
               </div>
+
+              {user && (
+                <button
+                  type="button"
+                  className="hk-quick-log-btn"
+                  onClick={() => {
+                    setQuickLocation({
+                      location: selected.station.name,
+                      latitude: selected.station.lat,
+                      longitude: selected.station.lng,
+                    });
+                    setAdding(true);
+                  }}
+                >
+                  <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
+                  於「{selected.station.name}」快速記錄漁獲
+                </button>
+              )}
             </>
           )}
         </section>
       </main>
 
-      {adding && <AddCatch onClose={() => setAdding(false)} />}
+      {adding && (
+        <AddCatch
+          initialLocation={quickLocation}
+          onClose={() => {
+            setAdding(false);
+            setQuickLocation(undefined);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,0 +1,1078 @@
+/* ==========================================================================
+   Fishboard Redesign — Midnight Bioluminescent Telemetry
+   Linear Dark Luminous Minimalism × Flighty Telemetry × Earth Nullschool Flow
+   ========================================================================== */
+
+/* Topbar Inline Desktop Navigation */
+.fl-mobile-only-burger {
+  display: none;
+}
+
+.fl-desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--fl-border);
+}
+
+.fl-top-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 56px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fl-muted) !important;
+  transition: color 0.16s ease;
+}
+
+.fl-top-nav-link:hover {
+  color: var(--fl-text) !important;
+}
+
+.fl-top-nav-link.is-active {
+  color: var(--fl-text) !important;
+  font-weight: 600;
+}
+
+.fl-top-nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--fl-stream-grad);
+  box-shadow: 0 0 10px var(--fl-glow);
+}
+
+.fl-top-nav-link small {
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-border);
+  background: var(--fl-surface-2);
+  font-family: var(--fl-mono);
+  font-size: 10px;
+  color: var(--fl-muted);
+}
+
+.fl-top-nav-link.is-active small {
+  border-color: var(--fl-border-glow);
+  color: var(--fl-cyan);
+}
+
+/* Brand Mark Luminous Accent */
+.fl-brand-mark {
+  border-color: var(--fl-border-glow);
+  background: var(--fl-soft);
+  color: var(--fl-cyan);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Primary CTA — High-Contrast Linear Pill / Control */
+.fl-primary {
+  background: var(--fl-text);
+  color: var(--fl-bg);
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.fl-primary:hover:not(:disabled) {
+  opacity: 0.92;
+  box-shadow: 0 0 18px var(--fl-glow);
+}
+
+/* ==========================================================================
+   01 / LANDING PAGE — Bioluminescent Streamlines & Telemetry Preview
+   ========================================================================== */
+.fl-shell.fl-shell-guest {
+  background: var(--fl-bg);
+}
+
+.fl-landing.fl-landing-luminous {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 96px clamp(20px, 5vw, 56px) 56px;
+  overflow: hidden;
+}
+
+.fl-streamlines-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fl-landing-grid {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4.5vw, 64px);
+  align-items: center;
+}
+
+.fl-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-border-glow);
+  background: var(--fl-glass);
+  backdrop-filter: blur(12px);
+  font-family: var(--fl-mono);
+  font-size: 11px;
+  color: var(--fl-text);
+  margin-bottom: 22px;
+}
+
+.fl-live-pill b {
+  color: var(--fl-cyan);
+  font-weight: 600;
+}
+
+.fl-live-pill small {
+  color: var(--fl-muted);
+}
+
+.fl-live-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fl-emerald);
+  box-shadow: 0 0 10px var(--fl-emerald);
+}
+
+.fl-landing-hero h1 {
+  margin: 0;
+  font-size: clamp(36px, 4.6vw, 58px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: var(--fl-text);
+}
+
+.fl-landing-hero h1 span {
+  color: var(--fl-cyan);
+}
+
+.fl-landing-lead {
+  margin: 18px 0 28px;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--fl-muted);
+}
+
+.fl-landing-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.fl-google-login.fl-google-primary {
+  width: auto;
+  min-width: 210px;
+  padding: 0 20px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--fl-text);
+  color: var(--fl-bg);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 0 24px var(--fl-glow);
+}
+
+.fl-google-login.fl-google-primary:hover:not(:disabled) {
+  background: var(--fl-text);
+  opacity: 0.92;
+}
+
+.fl-landing-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-border-strong);
+  background: var(--fl-glass);
+  color: var(--fl-text);
+  font-size: 13px;
+  font-weight: 500;
+  backdrop-filter: blur(12px);
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.fl-landing-secondary:hover {
+  border-color: var(--fl-border-glow);
+  background: var(--fl-soft);
+}
+
+/* Telemetry Product Preview Card */
+.fl-landing-preview {
+  display: grid;
+  gap: 14px;
+}
+
+.fl-preview-window {
+  border: 1px solid var(--fl-border-strong);
+  border-top-color: var(--fl-border-glow);
+  border-radius: var(--fl-radius-outer);
+  background: var(--fl-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
+}
+
+.fl-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--fl-border);
+  font-family: var(--fl-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--fl-muted);
+}
+
+.fl-preview-curve {
+  padding: 16px 16px 10px;
+  border-bottom: 1px solid var(--fl-border);
+}
+
+.fl-preview-curve-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.fl-preview-curve-head small {
+  display: block;
+  font-family: var(--fl-mono);
+  font-size: 10px;
+  color: var(--fl-muted);
+}
+
+.fl-preview-curve-head strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.fl-phase-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-border-glow);
+  background: var(--fl-soft);
+  color: var(--fl-cyan);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fl-preview-curve svg {
+  display: block;
+  width: 100%;
+  height: 76px;
+}
+
+.fl-preview-stations {
+  display: grid;
+}
+
+.fl-preview-station-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--fl-border);
+  font-size: 12px;
+}
+
+.fl-preview-station-row:first-child {
+  border-top: 0;
+}
+
+.fl-preview-station-row small {
+  font-family: var(--fl-mono);
+  font-size: 11px;
+  color: var(--fl-muted);
+}
+
+.fl-preview-station-row b {
+  font-family: var(--fl-mono);
+  font-size: 12px;
+  color: var(--fl-cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-landing-pillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fl-landing-pillars > div {
+  padding: 13px 14px;
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius-well);
+  background: var(--fl-glass);
+  backdrop-filter: blur(12px);
+}
+
+.fl-landing-pillars svg {
+  color: var(--fl-cyan);
+  margin-bottom: 6px;
+}
+
+.fl-landing-pillars b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fl-landing-pillars span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--fl-muted);
+}
+
+/* ==========================================================================
+   02 / HK WATERS LIVE — Glowing Tide Curve HUD & Quick Log Button
+   ========================================================================== */
+.hk-station-card {
+  width: 356px;
+  border-color: var(--fl-border-strong);
+  border-top-color: var(--fl-border-glow);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.34);
+}
+
+.hk-tide-curve {
+  margin-top: 12px;
+  padding: 10px 12px 6px;
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius-well);
+  background: color-mix(in srgb, var(--fl-surface-2) 65%, transparent);
+}
+
+.hk-tide-curve-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-family: var(--fl-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--fl-muted);
+}
+
+.hk-tide-curve svg {
+  display: block;
+  width: 100%;
+  height: 62px;
+}
+
+.hk-quick-log-btn {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--fl-radius-control);
+  border: 1px solid var(--fl-border-glow);
+  background: var(--fl-soft);
+  color: var(--fl-cyan);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.hk-quick-log-btn:hover {
+  background: var(--fl-glass-active);
+  border-color: var(--fl-cyan);
+}
+
+.hk-live-dot {
+  background: var(--fl-emerald);
+  box-shadow: 0 0 8px var(--fl-emerald);
+}
+
+/* ==========================================================================
+   03 / CATCH LOG — Linear-Grade Hairline Data Table
+   ========================================================================== */
+.fl-log-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fl-view-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius-control);
+  background: var(--fl-surface-2);
+}
+
+.fl-view-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fl-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fl-view-switch button[aria-pressed="true"] {
+  background: var(--fl-surface);
+  color: var(--fl-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.fl-sort-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.fl-sort-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 4px;
+  font-family: var(--fl-mono);
+  font-size: 11px;
+  color: var(--fl-muted);
+}
+
+.fl-sort-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--fl-border);
+  border-radius: 999px;
+  background: var(--fl-surface);
+  color: var(--fl-muted);
+  font-size: 11px;
+  font-weight: 500;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.fl-sort-chip.is-active {
+  border-color: var(--fl-border-glow);
+  background: var(--fl-soft);
+  color: var(--fl-cyan);
+}
+
+.fl-sort-chip small {
+  font-family: var(--fl-mono);
+  font-size: 10px;
+}
+
+.fl-catch-list-table {
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius-outer);
+  background: var(--fl-surface);
+  overflow: hidden;
+}
+
+.fl-table-head {
+  display: grid;
+  grid-template-columns: 52px minmax(120px, 1.15fr) minmax(132px, 0.95fr) minmax(110px, 0.95fr) 74px 72px minmax(92px, 0.75fr) 16px;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--fl-border);
+  background: var(--fl-surface-2);
+  font-family: var(--fl-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--fl-muted);
+}
+
+.fl-catch-list-table .fl-catch-row {
+  grid-template-columns: 52px minmax(120px, 1.15fr) minmax(132px, 0.95fr) minmax(110px, 0.95fr) 74px 72px minmax(92px, 0.75fr) 16px;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.fl-catch-list-table .fl-catch-row:last-child {
+  border-bottom: 0;
+}
+
+.fl-catch-list-compact .fl-catch-weight,
+.fl-catch-list-compact .fl-catch-gear {
+  display: none;
+}
+
+.fl-catch-weight {
+  font-family: var(--fl-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fl-muted);
+  white-space: nowrap;
+}
+
+.fl-catch-weight small {
+  font-size: 10px;
+}
+
+.fl-catch-gear {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--fl-muted);
+}
+
+.fl-table-pill {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-border);
+  background: var(--fl-surface-2);
+  font-size: 11px;
+  color: var(--fl-text);
+}
+
+/* ==========================================================================
+   04 / SPECIES SPECIMEN GALLERY & MAP SPLIT VIEW
+   ========================================================================== */
+.fl-species-card {
+  border-color: var(--fl-border);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.fl-species-card:hover {
+  border-color: var(--fl-border-glow);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  transform: translateY(-2px);
+}
+
+[data-theme="dark"] .fl-species-stage,
+[data-theme="dark"] .fl-detail-fish,
+[data-theme="dark"] .fl-detail-pixel {
+  background: radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.11), var(--fl-surface-2) 72%);
+}
+
+/* Desktop 65/35 Map Split View */
+.fl-map-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.fl-map-split .fl-map-panel .fl-map {
+  height: 560px;
+}
+
+.fl-map-sidebar {
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius-outer);
+  background: var(--fl-surface);
+  padding: 16px;
+  max-height: 604px;
+  display: flex;
+  flex-direction: column;
+}
+
+.fl-map-sidebar .fl-map-results {
+  margin: 0 0 12px;
+}
+
+.fl-spot-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius-well);
+  background: var(--fl-surface-2);
+}
+
+.fl-spot-stats dt {
+  font-family: var(--fl-mono);
+  font-size: 10px;
+  color: var(--fl-muted);
+}
+
+.fl-spot-stats dd {
+  margin: 3px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--fl-cyan);
+}
+
+.fl-map-list-scroll {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+/* ==========================================================================
+   05 / ADD CATCH — 3-Step Streamlined Glass Modal
+   ========================================================================== */
+.fl-catch-dialog {
+  border-color: var(--fl-border-strong);
+  border-top-color: var(--fl-border-glow);
+  background: var(--fl-glass);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.fl-dialog-eyebrow {
+  display: block;
+  font-family: var(--fl-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--fl-cyan);
+  margin-bottom: 2px;
+}
+
+.fl-step-nav {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--fl-border);
+  background: color-mix(in srgb, var(--fl-surface-2) 50%, transparent);
+}
+
+.fl-step-track {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: var(--step-progress, 33.33%);
+  background: var(--fl-stream-grad);
+  box-shadow: 0 0 12px var(--fl-glow);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fl-step-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--fl-muted);
+  font-size: 12px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.fl-step-tab.is-active {
+  color: var(--fl-text);
+  font-weight: 600;
+}
+
+.fl-step-code {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--fl-border-strong);
+  font-family: var(--fl-mono);
+  font-size: 10px;
+}
+
+.fl-step-tab.is-active .fl-step-code {
+  border-color: var(--fl-cyan);
+  background: var(--fl-soft);
+  color: var(--fl-cyan);
+}
+
+.fl-step-tab.is-done .fl-step-code {
+  border-color: var(--fl-emerald);
+  background: color-mix(in srgb, var(--fl-emerald) 18%, transparent);
+  color: var(--fl-emerald);
+}
+
+.fl-step-pane {
+  display: none;
+}
+
+.fl-step-pane.is-active {
+  display: block;
+}
+
+.fl-photo-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--fl-radius-control);
+  border: 1px solid var(--fl-border-glow);
+  background: var(--fl-soft);
+  color: var(--fl-cyan);
+  flex-shrink: 0;
+}
+
+.fl-catch-dialog .fl-photo-picker {
+  margin: 0 0 16px;
+}
+
+.fl-dialog-error {
+  margin: 0 22px 12px;
+}
+
+.fl-dialog-footer {
+  justify-content: space-between;
+  background: color-mix(in srgb, var(--fl-surface) 88%, transparent);
+}
+
+.fl-dialog-footer-left,
+.fl-dialog-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fl-dialog-footer .fl-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* HK Station Quick-Pick Chips in LocationInput */
+.fl-station-quickpicks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.fl-quickpick-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--fl-mono);
+  font-size: 10px;
+  color: var(--fl-muted);
+  margin-right: 2px;
+}
+
+.fl-quickpick-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-border);
+  background: var(--fl-surface-2);
+  color: var(--fl-muted);
+  font-size: 11px;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.fl-quickpick-chip:hover,
+.fl-quickpick-chip.is-active {
+  border-color: var(--fl-border-glow);
+  background: var(--fl-soft);
+  color: var(--fl-cyan);
+}
+
+/* ==========================================================================
+   06 / JOURNAL COMPACT HERO, COLLECTION TOOLBAR & PASSPORT / 3D RIG
+   ========================================================================== */
+.fh-hero-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 4px 0 36px;
+  border-bottom: 1px solid var(--fl-border);
+  margin-bottom: 36px;
+}
+
+.fh-hero-compact h1 span {
+  color: var(--fl-cyan);
+}
+
+.fh-hero-compact .fh-hero-actions {
+  margin-top: 0;
+}
+
+[data-theme="dark"] .fl-home .fl-aquarium {
+  background: radial-gradient(ellipse 80% 70% at 50% 25%, rgba(34, 211, 238, 0.1), #08111a 78%);
+  border-color: var(--fl-border-strong);
+}
+
+.fh-species-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius-well);
+  background: var(--fl-surface);
+}
+
+.fh-strip-label {
+  font-family: var(--fl-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--fl-cyan);
+  flex-shrink: 0;
+}
+
+.fh-strip-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fh-species-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-border);
+  background: var(--fl-surface-2);
+  font-size: 12px;
+  color: var(--fl-text);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.fh-species-pill:hover {
+  border-color: var(--fl-border-glow);
+  background: var(--fl-soft);
+}
+
+.fh-species-pill small {
+  font-family: var(--fl-mono);
+  font-size: 10px;
+  color: var(--fl-cyan);
+}
+
+/* Collection Progress & Toolbar */
+.fl-collection-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.fl-collection-progress {
+  min-width: 220px;
+  padding: 10px 14px;
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius-well);
+  background: var(--fl-surface);
+}
+
+.fl-collection-progress > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: var(--fl-muted);
+}
+
+.fl-collection-progress strong {
+  font-family: var(--fl-mono);
+  font-size: 13px;
+  color: var(--fl-cyan);
+}
+
+.fl-progress-rail {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fl-surface-2);
+  overflow: hidden;
+}
+
+.fl-progress-rail > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fl-stream-grad);
+  box-shadow: 0 0 10px var(--fl-glow);
+}
+
+.fl-collection-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.fl-collection-toolbar .fl-search {
+  max-width: 340px;
+}
+
+.fl-collection-toolbar .fl-sort-bar {
+  margin-bottom: 0;
+}
+
+.fl-species-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fl-species-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-border-glow);
+  background: var(--fl-soft);
+  color: var(--fl-cyan);
+  font-family: var(--fl-mono);
+  font-size: 10px;
+}
+
+/* Catch Detail Media Switcher */
+.fl-media-tabs {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  margin-bottom: 12px;
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius-control);
+  background: var(--fl-surface-2);
+}
+
+.fl-media-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fl-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fl-media-tabs button[aria-pressed="true"] {
+  background: var(--fl-surface);
+  color: var(--fl-text);
+}
+
+/* Angler Passport & 3D Rig Bioluminescent Polish */
+.fl-passport-card {
+  border-color: var(--fl-border-strong);
+  border-top-color: var(--fl-border-glow);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
+}
+
+.fl-passport-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fl-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+[data-theme="dark"] .fl-rig-stage {
+  background:
+    radial-gradient(circle at 52% 48%, rgba(34, 211, 238, 0.1), transparent 65%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    #081018;
+  background-size: auto, 28px 28px, 28px 28px, auto;
+}
+
+[data-theme="dark"] .fl-rig-slot {
+  background: var(--fl-glass);
+  backdrop-filter: blur(12px);
+}
+
+[data-theme="dark"] .fl-rig-3d-leads .is-active path,
+[data-theme="dark"] .fl-rig-3d-leads .is-active circle {
+  stroke: var(--fl-cyan);
+  filter: drop-shadow(0 0 6px var(--fl-glow));
+}
+
+/* Responsive Adjustments */
+@media (max-width: 960px) {
+  .fl-landing-grid {
+    grid-template-columns: 1fr;
+  }
+  .fl-map-split {
+    grid-template-columns: 1fr;
+  }
+  .fl-map-split .fl-map-panel .fl-map {
+    height: 360px;
+  }
+  .fl-map-sidebar {
+    max-height: none;
+  }
+  .fl-table-head,
+  .fl-catch-list-table .fl-catch-row {
+    grid-template-columns: 52px minmax(110px, 1.1fr) minmax(120px, 0.9fr) minmax(100px, 0.9fr) 68px 16px;
+  }
+  .fl-table-head span:nth-child(6),
+  .fl-table-head span:nth-child(7),
+  .fl-catch-list-table .fl-catch-weight,
+  .fl-catch-list-table .fl-catch-gear {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .fl-mobile-only-burger {
+    display: grid;
+  }
+  .fl-desktop-nav {
+    display: none;
+  }
+  .fl-table-head,
+  .fl-view-switch {
+    display: none;
+  }
+  .fl-catch-list-table {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .fl-catch-list-table .fl-catch-row {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    padding: 12px 4px;
+  }
+}

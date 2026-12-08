@@ -2,7 +2,16 @@
 import { useLoading } from "./loading-dialog";
 import { useEffect, useRef, useState } from "react";
 import { useContentNavigation as useRouter } from "./content-navigation";
-import { X, Camera, Sun, Moon, Sparkles } from "lucide-react";
+import {
+  X,
+  Camera,
+  Sun,
+  Moon,
+  Sparkles,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+} from "lucide-react";
 import { useFishLog } from "./provider";
 import { LocationInput } from "./location-input";
 import {
@@ -12,6 +21,13 @@ import {
 } from "@/lib/fish-log";
 import { preparePhoto } from "@/lib/photo-upload";
 import type { Catch, Dataset } from "@/data/types";
+
+const STEPS = [
+  { id: 1, code: "01", label: "魚種與相片" },
+  { id: 2, code: "02", label: "時間與釣點" },
+  { id: 3, code: "03", label: "釣組與筆記" },
+] as const;
+
 function dataURL(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -20,6 +36,7 @@ function dataURL(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
 async function aiReference(file: File) {
   const image = await createImageBitmap(file);
   const scale = Math.min(1, 511 / Math.max(image.width, image.height));
@@ -41,26 +58,30 @@ async function aiReference(file: File) {
   );
   return new File([blob], "reference.png", { type: "image/png" });
 }
+
 export default function AddCatch({
   onClose,
   record,
+  initialLocation,
 }: {
   onClose?: () => void;
   record?: Catch;
+  initialLocation?: { location: string; latitude: number; longitude: number };
 }) {
   const { data, demo, user, config, saveDemo, refresh } = useFishLog();
   const router = useRouter();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [speciesId, setSpeciesId] = useState(
-      record?.speciesId || data.species[0]?.id || "new",
-    ),
-    [photo, setPhoto] = useState<File | null>(null),
-    [preview, setPreview] = useState(""),
-    [busy, setBusy] = useState(false),
-    [preparing, setPreparing] = useState(false),
-    [period, setPeriod] = useState<"morning" | "evening" | "">(
-      record?.period || "",
-    ),
-    [error, setError] = useState("");
+    record?.speciesId || data.species[0]?.id || "new",
+  );
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [period, setPeriod] = useState<"morning" | "evening" | "">(
+    record?.period || "",
+  );
+  const [error, setError] = useState("");
   const [setup, setSetup] = useState({
     rod: record?.rod || "",
     reel: record?.reel || "",
@@ -73,6 +94,7 @@ export default function AddCatch({
   const submitting = useRef(false);
   const isNew = speciesId === "new";
   const dialog = useRef<HTMLDialogElement>(null);
+
   useLoading(
     busy || preparing,
     preparing
@@ -84,6 +106,7 @@ export default function AddCatch({
           : "儲存漁獲…",
     2,
   );
+
   const photoSelection = useRef(0);
   useEffect(() => {
     const element = dialog.current;
@@ -98,16 +121,19 @@ export default function AddCatch({
       document.body.style.overflow = previous;
     };
   }, []);
+
   function dismiss() {
     if (busy || preparing) return;
     dialog.current?.close();
     if (onClose) onClose();
     else router.replace("/");
   }
+
   function dismissAfterSave() {
     dialog.current?.close();
     onClose?.();
   }
+
   async function choose(file: File | undefined) {
     const selection = ++photoSelection.current;
     request.current = null;
@@ -129,6 +155,7 @@ export default function AddCatch({
       if (photoSelection.current === selection) setPreparing(false);
     }
   }
+
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || preparing) return;
@@ -193,7 +220,7 @@ export default function AddCatch({
       }
       if (demo) {
         if (isNew) throw Error("新增魚種需要登入並使用生圖服務。");
-        const record: Catch = {
+        const nextRecord: Catch = {
           ...input,
           id,
           photo: photo ? await dataURL(photo) : undefined,
@@ -201,7 +228,7 @@ export default function AddCatch({
         const next: Dataset = {
           ...data,
           species: data.species,
-          catches: [...data.catches, record],
+          catches: [...data.catches, nextRecord],
         };
         saveDemo(next);
         router.push(`/catches/${id}`);
@@ -234,6 +261,9 @@ export default function AddCatch({
       submitting.current = false;
     }
   }
+
+  const locationSeed = record ?? initialLocation;
+
   return (
     <dialog
       ref={dialog}
@@ -249,7 +279,12 @@ export default function AddCatch({
     >
       <div className="fl-dialog-handle" aria-hidden="true" />
       <header className="fl-dialog-header">
-        <h2 id="add-catch-title">{record ? "編輯漁獲" : "新增漁獲"}</h2>
+        <div>
+          <span className="fl-dialog-eyebrow">
+            {record ? "EDIT ENTRY" : `QUICK LOG // STEP ${step} OF 3`}
+          </span>
+          <h2 id="add-catch-title">{record ? "編輯漁獲" : "新增漁獲"}</h2>
+        </div>
         <button
           type="button"
           className="fl-dialog-close"
@@ -257,9 +292,37 @@ export default function AddCatch({
           disabled={busy || preparing}
           aria-label={record ? "關閉編輯漁獲" : "關閉新增漁獲"}
         >
-          <X size={19} />
+          <X size={18} />
         </button>
       </header>
+
+      {/* Luminous 3-Step Horizontal Progress Bar */}
+      <nav className="fl-step-nav" aria-label="表單步驟">
+        <div
+          className="fl-step-track"
+          style={{ ["--step-progress" as string]: `${(step / 3) * 100}%` }}
+          aria-hidden="true"
+        />
+        {STEPS.map((item) => {
+          const active = step === item.id;
+          const done = step > item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`fl-step-tab${active ? " is-active" : ""}${done ? " is-done" : ""}`}
+              aria-current={active ? "step" : undefined}
+              onClick={() => setStep(item.id)}
+            >
+              <span className="fl-step-code">
+                {done ? <Check size={11} aria-hidden="true" /> : item.code}
+              </span>
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
       <form
         className="fl-form"
         aria-busy={busy}
@@ -271,84 +334,122 @@ export default function AddCatch({
       >
         <div className="fl-dialog-body">
           <fieldset disabled={busy || preparing} className="fl-dialog-fields">
-            <div className="fl-form-grid">
-              <label className="fl-wide">
-                魚種
-                <select
-                  autoFocus
-                  value={speciesId}
-                  onChange={(event) => setSpeciesId(event.target.value)}
-                >
-                  {data.species.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {speciesName(s)}
-                    </option>
-                  ))}
-                  {!record && <option value="new">＋ 新魚種</option>}
-                </select>
-              </label>
-              {isNew && (
-                <>
-                  <label>
-                    中文魚名
-                    <input
-                      name="chineseName"
-                      maxLength={80}
-                      aria-describedby="fish-name-hint"
-                    />
-                  </label>
-                  <label>
-                    英文魚名
-                    <input
-                      name="englishName"
-                      maxLength={100}
-                      aria-describedby="fish-name-hint"
-                    />
-                  </label>
-                  <small className="fl-wide fl-name-hint" id="fish-name-hint">
-                    中文或英文，填一個即可。
-                  </small>
-                  <p className="fl-wide fl-ai-hint">
-                    <Sparkles size={15} aria-hidden="true" />
-                    新魚種會根據上載魚相自動生成透明像素魚圖鑑。
-                  </p>
-                </>
+            {/* STEP 1: Photo, Species & Measurements */}
+            <div className={`fl-step-pane${step === 1 ? " is-active" : ""}`}>
+              {!record && (
+                <label className="fl-photo-picker">
+                  <input
+                    name="photo"
+                    required={isNew}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(event) => void choose(event.target.files?.[0])}
+                  />
+                  {preview ? (
+                    <img src={preview} alt="待儲存的魚相" />
+                  ) : (
+                    <span className="fl-photo-icon">
+                      <Camera size={20} />
+                    </span>
+                  )}
+                  <span>
+                    <b>{preview ? "更換魚相" : "拖放或上載魚相"}</b>
+                    <small>
+                      {preparing
+                        ? "處理圖片中…"
+                        : photo
+                          ? `${(photo.size / 1024 / 1024).toFixed(2)} MB · 已準備上傳`
+                          : isNew
+                            ? "新魚種必須提供魚相以生成透明像素圖鑑"
+                            : "支援 JPG / PNG / WebP，自動壓縮"}
+                    </small>
+                  </span>
+                </label>
               )}
-              <label className="fl-measurement">
-                長度{" "}
-                <span className="fl-unit-input">
-                  <input
-                    name="length"
-                    defaultValue={record?.length ?? ""}
-                    type="number"
-                    step="0.1"
-                    min="0.1"
-                    max="1000"
-                    inputMode="decimal"
-                    placeholder="—"
-                  />
-                  <span>厘米</span>
-                </span>
-              </label>
-              <label className="fl-measurement">
-                重量{" "}
-                <span className="fl-unit-input">
-                  <input
-                    name="weight"
-                    defaultValue={record?.weight ?? ""}
-                    type="number"
-                    step="1"
-                    min="1"
-                    max="1000000"
-                    inputMode="decimal"
-                    placeholder="—"
-                  />
-                  <span>克</span>
-                </span>
-              </label>
+
+              <div className="fl-form-grid">
+                <label className="fl-wide">
+                  魚種
+                  <select
+                    autoFocus
+                    value={speciesId}
+                    onChange={(event) => setSpeciesId(event.target.value)}
+                  >
+                    {data.species.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {speciesName(s)}
+                      </option>
+                    ))}
+                    {!record && <option value="new">＋ 新魚種</option>}
+                  </select>
+                </label>
+
+                {isNew && (
+                  <>
+                    <label>
+                      中文魚名
+                      <input
+                        name="chineseName"
+                        maxLength={80}
+                        aria-describedby="fish-name-hint"
+                      />
+                    </label>
+                    <label>
+                      英文魚名
+                      <input
+                        name="englishName"
+                        maxLength={100}
+                        aria-describedby="fish-name-hint"
+                      />
+                    </label>
+                    <small className="fl-wide fl-name-hint" id="fish-name-hint">
+                      中文或英文，填一個即可。
+                    </small>
+                    <p className="fl-wide fl-ai-hint">
+                      <Sparkles size={15} aria-hidden="true" />
+                      新魚種會根據上載魚相自動生成透明像素魚圖鑑。
+                    </p>
+                  </>
+                )}
+
+                <label className="fl-measurement">
+                  長度
+                  <span className="fl-unit-input">
+                    <input
+                      name="length"
+                      defaultValue={record?.length ?? ""}
+                      type="number"
+                      step="0.1"
+                      min="0.1"
+                      max="1000"
+                      inputMode="decimal"
+                      placeholder="—"
+                    />
+                    <span>cm</span>
+                  </span>
+                </label>
+
+                <label className="fl-measurement">
+                  重量
+                  <span className="fl-unit-input">
+                    <input
+                      name="weight"
+                      defaultValue={record?.weight ?? ""}
+                      type="number"
+                      step="1"
+                      min="1"
+                      max="1000000"
+                      inputMode="decimal"
+                      placeholder="—"
+                    />
+                    <span>g</span>
+                  </span>
+                </label>
+              </div>
             </div>
-            <section className="fl-compact-section">
-              <h3>時間與地點</h3>
+
+            {/* STEP 2: Date, Time Period & Location */}
+            <div className={`fl-step-pane${step === 2 ? " is-active" : ""}`}>
               <div className="fl-form-grid">
                 <label>
                   日期
@@ -389,37 +490,12 @@ export default function AddCatch({
                     ))}
                   </div>
                 </fieldset>
-                <LocationInput initial={record} />
+                <LocationInput initial={locationSeed} />
               </div>
-            </section>
-            {!record && (
-              <label className="fl-photo-picker">
-                <input
-                  name="photo"
-                  required={isNew}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(event) => void choose(event.target.files?.[0])}
-                />
-                {preview ? (
-                  <img src={preview} alt="待儲存的魚相" />
-                ) : (
-                  <Camera size={22} />
-                )}
-                <span>
-                  <b>{preview ? "更換魚相" : "加入魚相"}</b>
-                  <small>
-                    {preparing
-                      ? "處理圖片中…"
-                      : photo
-                        ? `${(photo.size / 1024 / 1024).toFixed(2)} MB · 已準備上傳`
-                        : "相片會自動壓縮"}
-                  </small>
-                </span>
-              </label>
-            )}
-            <details className="fl-optional-section">
-              <summary>釣組裝備</summary>
+            </div>
+
+            {/* STEP 3: Gear Snapshot & Notes */}
+            <div className={`fl-step-pane${step === 3 ? " is-active" : ""}`}>
               {data.gear && (
                 <button
                   type="button"
@@ -435,7 +511,7 @@ export default function AddCatch({
                     setGearName(data.gear?.name || "");
                   }}
                 >
-                  套用裝備 · {data.gear.name}
+                  一鍵套用 3D 個人釣組 · {data.gear.name}
                 </button>
               )}
               <div className="fl-form-grid">
@@ -462,45 +538,73 @@ export default function AddCatch({
                     />
                   </label>
                 ))}
+                <label className="fl-wide">
+                  水邊筆記
+                  <textarea
+                    name="note"
+                    defaultValue={record?.note || ""}
+                    maxLength={4000}
+                    placeholder="記下潮水、天氣、泳層或魚訊…"
+                  />
+                </label>
               </div>
-            </details>
-            <details className="fl-optional-section">
-              <summary>備註</summary>
-              <label>
-                <span className="fl-sr-only">備註</span>
-                <textarea
-                  name="note"
-                  defaultValue={record?.note || ""}
-                  maxLength={4000}
-                  placeholder="補充紀錄…"
-                />
-              </label>
-            </details>
+            </div>
           </fieldset>
         </div>
+
         {error && (
-          <p className="fl-error" role="alert">
+          <p className="fl-error fl-dialog-error" role="alert">
             {error}
           </p>
         )}
+
         <footer className="fl-dialog-footer">
-          <button
-            type="button"
-            className="fl-cancel"
-            disabled={busy || preparing}
-            onClick={dismiss}
-          >
-            取消
-          </button>
-          <button className="fl-primary" disabled={busy || preparing}>
-            {busy
-              ? "儲存中…"
-              : preparing
-                ? "處理圖片中…"
-                : record
-                  ? "儲存修改"
-                  : "儲存漁獲"}
-          </button>
+          <div className="fl-dialog-footer-left">
+            {step > 1 ? (
+              <button
+                type="button"
+                className="fl-cancel"
+                disabled={busy || preparing}
+                onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+              >
+                <ArrowLeft size={14} aria-hidden="true" /> 上一步
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="fl-cancel"
+                disabled={busy || preparing}
+                onClick={dismiss}
+              >
+                取消
+              </button>
+            )}
+          </div>
+          <div className="fl-dialog-footer-right">
+            {step < 3 && (
+              <button
+                type="button"
+                className="fl-secondary"
+                disabled={busy || preparing}
+                onClick={() => setStep((s) => (s === 1 ? 2 : 3))}
+              >
+                下一步 <ArrowRight size={14} aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="submit"
+              className="fl-primary"
+              disabled={busy || preparing}
+            >
+              {busy
+                ? "儲存中…"
+                : preparing
+                  ? "處理圖片中…"
+                  : record
+                    ? "儲存修改"
+                    : "儲存漁獲"}
+            </button>
+          </div>
         </footer>
       </form>
     </dialog>

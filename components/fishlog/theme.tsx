@@ -11,7 +11,7 @@ export function JournalTheme({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider
       attribute="data-theme"
-      defaultTheme="light"
+      defaultTheme="dark"
       enableSystem={false}
       storageKey="fishlog-theme"
       disableTransitionOnChange
@@ -40,9 +40,9 @@ export function ThemeSwitch() {
       onClick={() => setTheme(dark ? "light" : "dark")}
     >
       {dark ? (
-        <Sun size={17} strokeWidth={1.9} aria-hidden="true" />
+        <Sun size={16} strokeWidth={1.9} aria-hidden="true" />
       ) : (
-        <Moon size={17} strokeWidth={1.9} aria-hidden="true" />
+        <Moon size={16} strokeWidth={1.9} aria-hidden="true" />
       )}
     </button>
   );
