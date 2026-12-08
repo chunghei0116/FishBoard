@@ -18,39 +18,88 @@
   scrollbar-gutter: stable;
 }
 
+/* Harbor Mineral · 潮汐手帖 — Unified Light & Dark Design Tokens */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --card: #ffffff;
-  --card-foreground: #171717;
-  --popover: #ffffff;
-  --popover-foreground: #171717;
-  --primary: #171717;
-  --primary-foreground: #fafafa;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #171717;
-  --muted: #f5f5f5;
-  --muted-foreground: #737373;
-  --accent: #f5f5f5;
-  --accent-foreground: #171717;
-  --destructive: #e7000b;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
-  --ring: #a1a1a1;
-  --chart-1: #f54900;
-  --chart-2: #009689;
-  --chart-3: #104e64;
-  --chart-4: #ffb900;
-  --chart-5: #fe9a00;
-  --radius: 0.625rem;
-  --sidebar: #fafafa;
-  --sidebar-foreground: #171717;
-  --sidebar-primary: #171717;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #f5f5f5;
-  --sidebar-accent-foreground: #171717;
-  --sidebar-border: #e5e5e5;
-  --sidebar-ring: #a1a1a1;
+  color-scheme: light;
+  --fl-bg: #f2f6f5;
+  --fl-surface: #fafcfb;
+  --fl-surface-2: #e7efee;
+  --fl-text: #102427;
+  --fl-muted: #4e686c;
+  --fl-border: #d3e0de;
+  --fl-border-strong: #b4c9c6;
+  --fl-blue: #0e6b74;
+  --fl-accent: #0e6b74;
+  --fl-accent-hover: #0a545c;
+  --fl-soft: #dff0ef;
+  --fl-danger: #c8474b;
+  --fl-glass: rgba(250, 252, 251, 0.82);
+  --fl-glass-hover: rgba(14, 107, 116, 0.08);
+  --fl-glass-active: rgba(14, 107, 116, 0.14);
+  --fl-shadow: 16, 36, 39;
+
+  --fl-sans: var(--font-geist-sans, "PingFang HK"), "PingFang HK", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --fl-mono: var(--font-geist-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --fl-radius-outer: 20px;
+  --fl-radius-well: 14px;
+  --fl-radius-control: 12px;
+  --fl-radius-chip: 8px;
+
+  --fl-nav-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  --fl-nav-dock-offset: 76px;
+
+  /* Mapped shadcn tokens */
+  --background: var(--fl-bg);
+  --foreground: var(--fl-text);
+  --card: var(--fl-surface);
+  --card-foreground: var(--fl-text);
+  --popover: var(--fl-surface);
+  --popover-foreground: var(--fl-text);
+  --primary: var(--fl-accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--fl-surface-2);
+  --secondary-foreground: var(--fl-text);
+  --muted: var(--fl-surface-2);
+  --muted-foreground: var(--fl-muted);
+  --accent: var(--fl-soft);
+  --accent-foreground: var(--fl-text);
+  --destructive: var(--fl-danger);
+  --border: var(--fl-border);
+  --input: var(--fl-border);
+  --ring: var(--fl-accent);
+  --radius: 0.75rem;
+  --sidebar: var(--fl-surface);
+  --sidebar-foreground: var(--fl-text);
+  --sidebar-primary: var(--fl-accent);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--fl-soft);
+  --sidebar-accent-foreground: var(--fl-text);
+  --sidebar-border: var(--fl-border);
+  --sidebar-ring: var(--fl-accent);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fl-bg: #0b1518;
+  --fl-surface: #122024;
+  --fl-surface-2: #192b30;
+  --fl-text: #e8f2f2;
+  --fl-muted: #8ea9ad;
+  --fl-border: #233a40;
+  --fl-border-strong: #314e56;
+  --fl-blue: #56c2c9;
+  --fl-accent: #56c2c9;
+  --fl-accent-hover: #72d1d7;
+  --fl-soft: #18363b;
+  --fl-danger: #f07e82;
+  --fl-glass: rgba(18, 32, 36, 0.84);
+  --fl-glass-hover: rgba(86, 194, 201, 0.12);
+  --fl-glass-active: rgba(86, 194, 201, 0.18);
+  --fl-shadow: 3, 10, 12;
+
+  --primary-foreground: #091719;
+  --sidebar-primary-foreground: #091719;
 }
 
 @theme inline {
@@ -72,11 +121,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -89,73 +133,43 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Liberation Mono", "Courier New", monospace;
+  --font-sans: var(--fl-sans);
+  --font-mono: var(--fl-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --card: #171717;
-    --card-foreground: #ededed;
-    --popover: #171717;
-    --popover-foreground: #ededed;
-    --primary: #ededed;
-    --primary-foreground: #171717;
-    --secondary: #262626;
-    --secondary-foreground: #ededed;
-    --muted: #262626;
-    --muted-foreground: #a1a1a1;
-    --accent: #262626;
-    --accent-foreground: #ededed;
-    --destructive: #ff6467;
-    --border: #ffffff1a;
-    --input: #ffffff26;
-    --ring: #737373;
-    --chart-1: #8e51ff;
-    --chart-2: #00bc7d;
-    --chart-3: #fe9a00;
-    --chart-4: #ad46ff;
-    --chart-5: #ff2056;
-    --sidebar: #171717;
-    --sidebar-foreground: #ededed;
-    --sidebar-primary: #8e51ff;
-    --sidebar-primary-foreground: #ededed;
-    --sidebar-accent: #262626;
-    --sidebar-accent-foreground: #ededed;
-    --sidebar-border: #ffffff1a;
-    --sidebar-ring: #737373;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--fl-bg);
+  color: var(--fl-text);
+  font-family: var(--fl-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-:root,.dark{--background:#edf2ee;--foreground:#244b47;--card:#f8fbf7;--card-foreground:#244b47;--popover:#f8fbf7;--popover-foreground:#244b47;--primary:#294f49;--primary-foreground:#fff;--secondary:#e2ebe4;--secondary-foreground:#244b47;--muted:#e8eee8;--muted-foreground:#6c837b;--accent:#e88566;--accent-foreground:#fff;--border:#d7e3da;--input:#d7e3da;--ring:#5c8e7c}
-*{box-sizing:border-box}body{margin:0;background:#edf2ee;color:#244b47;font-family:Arial,"PingFang TC","Noto Sans TC",sans-serif}button,a,input{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,a:focus-visible{outline:3px solid #dc886a;outline-offset:5px}button{font:inherit}button svg{flex-shrink:0}.fish-room{max-width:1440px;padding:0 6%;margin:auto;min-height:100svh}.room-header{height:100px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #244b4715}.room-brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font-size:22px;font-weight:800;letter-spacing:3px}.room-brand-icon{width:43px;height:43px;display:grid;place-items:center;border:1px solid #547f6f;border-radius:50%;transform:rotate(-12deg)}.room-brand small{display:block;font:9px ui-monospace,monospace;letter-spacing:2.3px;margin-top:5px;color:#6f8980}.room-header nav{display:flex;align-items:center;gap:34px;font-size:13px}.room-nav-active{display:flex;align-items:center;gap:8px;color:#2e5c50}.quiet-button{display:inline-flex;align-items:center;gap:8px;padding:10px 0;border:0;background:transparent;color:#638078}.nav-count{font:10px ui-monospace,monospace;border:1px solid #c2d4c8;border-radius:50%;min-width:22px;height:22px;display:grid;place-items:center;margin-left:2px}.aquarium-workspace{max-width:1160px;margin:auto}.room-intro{display:flex;align-items:center;justify-content:space-between;padding:47px 0 0}.room-eyebrow{font:10px ui-monospace,monospace;letter-spacing:2.1px;color:#71877d}.room-intro h1{font-size:clamp(28px,3.3vw,45px);letter-spacing:1px;font-weight:700;line-height:1.5;margin:11px 0 8px;font-family:"Songti TC","Noto Serif TC","PMingLiU",serif}.room-intro h1>span{color:#d78265}.room-intro p{font-size:13px;color:#7a8d82;letter-spacing:1px;margin:0}.mobile-break{display:none}.resident-count{display:flex;align-items:center;gap:15px;margin-top:12px}.resident-count strong{font:48px ui-monospace,monospace;font-weight:300;letter-spacing:-3px;color:#375d50}.resident-count span{font-size:11px;line-height:1.8;color:#809186;letter-spacing:1px}.tank-stage{position:relative;height:510px;margin-top:13px;background:radial-gradient(ellipse at 54% 47%,#fcfff572,transparent 62%)}.aquarium-renderer{width:100%;height:100%;position:relative}.aquarium-renderer canvas{display:block;width:100%;height:100%;touch-action:pan-y}.tank-label{position:absolute;left:2px;top:30px;display:flex;gap:8px;align-items:center;font-size:10px;letter-spacing:1px;color:#5f7d6d;z-index:1;pointer-events:none}.tank-label>span:last-child{font:8px ui-monospace,monospace;letter-spacing:1.4px;color:#94a499;margin-left:4px}.status-dot{width:5px;height:5px;background:#7d9e78;border-radius:50%;box-shadow:0 0 0 3px #7d9e7815}.tank-controls{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;color:#8a9a8d;font-size:11px;white-space:nowrap}.motion-button{display:grid;place-items:center;width:29px;height:29px;border:1px solid #cbd9ce;border-radius:50%;background:#f2f6ef88;color:#688774}.sample-label{position:absolute;bottom:16px;right:0;display:flex;align-items:center;gap:7px;font-size:10px;color:#a28e72}.sample-label button{display:grid;place-items:center;background:none;border:0;padding:4px;color:inherit}.tank-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #244b4715;padding:25px 2px 12px}.tank-caption{display:flex;align-items:center;gap:12px;font-size:13px;color:#597666}.tank-caption small{display:block;font-family:serif;font-size:10px;letter-spacing:1px;color:#9aaa9a;margin-top:6px}.tiny-fish{color:#85a18a}.add-catch{display:flex;align-items:center;justify-content:center;gap:12px;border:0;background:#2c554a;color:#f1f5e8;padding:10px 19px 10px 10px;border-radius:40px;font-size:13px;box-shadow:0 4px 0 #244a4012;transition:transform .2s,background .2s}.add-catch>span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#eaf0de;color:#3c6252}.add-catch>svg{margin-left:8px}.add-catch:hover{transform:translateY(-3px);background:#3b6758}.try-fish{display:flex;align-items:center;gap:5px;border:0;background:none;color:#8b9c8d;font-size:11px;margin:0 0 0 auto;padding:9px 3px}.try-fish:hover{color:#4f7661}.room-notice{font-size:12px;color:#677e6d;text-align:center;min-height:24px;margin:10px 0}.room-notice button{background:none;border:0;color:#a16e4e;text-decoration:underline;margin-left:10px}.swimmer-shortcuts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;max-width:100%;margin:10px 0 20px}.swimmer-shortcuts button{display:flex;align-items:center;gap:7px;background:#f4f7eeaa;border:1px solid #dce4d5;padding:5px 13px 5px 7px;border-radius:30px;font-size:11px;color:#71836b;transition:background .2s}.swimmer-shortcuts button:hover{background:#fff}.swimmer-shortcuts img{width:35px;height:25px;object-fit:contain;image-rendering:pixelated}.swimmer-shortcuts small{font-size:8px;color:#a89173}.room-footer{display:flex;justify-content:space-between;align-items:center;max-width:1160px;margin:0 auto;padding:30px 0 23px;font-size:10px;letter-spacing:1px;color:#9aa899}.room-footer>span:last-child{font:9px ui-monospace,monospace;letter-spacing:1px}.room-footer i{font-style:normal;padding:0 8px;color:#aabc9f}
-.fish-dialog{background:#f8fbf4;border:1px solid #d9e5d7!important;color:#31594d;padding:32px!important;max-width:500px!important;border-radius:18px!important;gap:14px!important;box-shadow:0 25px 90px #153d3725!important}.fish-dialog [data-slot=dialog-description]{color:#80927d;font-size:12px;line-height:1.9}.fish-dialog-title{font-family:"Songti TC","Noto Serif TC",serif;font-size:25px!important;font-weight:600!important;letter-spacing:.5px}.upload-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;border:1px dashed #afc6af;border-radius:12px;background:#eaf1e4;height:180px;margin:5px 0;color:#75916d;overflow:hidden;cursor:pointer}.upload-zone b{font-size:12px;font-weight:500}.upload-zone small{font:9px ui-monospace,monospace;color:#8ca082}.upload-zone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.upload-zone:focus-within{outline:3px solid #dc886a;outline-offset:3px}.upload-zone img{width:100%;height:100%;object-fit:contain}.change-photo{position:absolute;bottom:10px;background:#f9fff0dd;border-radius:20px;font-size:10px;padding:5px 12px}.form-row{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}.form-row label{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#6a8166}.form-row input{width:100%;min-width:0;background:#fffdf4;border:1px solid #dce4cf;border-radius:6px;color:#345c4b;padding:10px;font:12px Arial,sans-serif;min-height:40px}.form-row input:focus{outline:2px solid #8aaf83;outline-offset:2px}.fish-primary{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;width:100%;border:0;border-radius:30px;background:#315a4b;color:#fafcef;font-size:13px;min-height:46px;transition:background .2s}.fish-primary:hover{background:#416b58}.setup-note,.form-error{padding:10px 12px;border-radius:7px;background:#f4edda;color:#997f51;font-size:11px;line-height:1.7;margin:0}.form-error{color:#b25d45;background:#f7e7de}.dialog-hint{font-size:10px;color:#8a9d84;text-align:center;margin:0}.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.new-fish-dialog{text-align:center}.new-fish-portrait{position:relative;height:210px;display:grid;place-items:center;background:radial-gradient(circle,#e1edd7,transparent 68%);margin:0}.new-fish-portrait img{width:230px;height:200px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 10px 8px #63826218);animation:fish-reveal .6s ease-out}.portrait-spark{position:absolute;color:#b0b58a;font-size:22px}.spark-one{top:28%;left:14%}.spark-two{right:17%;bottom:25%;font-size:16px}.new-fish-name{font-size:17px;font-weight:500;margin:-7px 0 10px}.atlas-dialog{max-width:620px!important;max-height:85svh;overflow-y:auto}.atlas-total{font:15px ui-monospace,monospace;color:#93a286;margin-left:10px}.atlas-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:8px}.atlas-grid button{display:flex;flex-direction:column;text-align:left;border:1px solid #dfe7d3;border-radius:10px;padding:10px;background:#eef3e6;overflow:hidden}.atlas-grid button>span{display:grid;place-items:center;width:100%;height:105px}.atlas-grid img{width:100%;height:95px;object-fit:contain;image-rendering:pixelated}.atlas-grid b{font-size:12px;font-weight:500;overflow-wrap:anywhere;margin:7px 0 5px}.atlas-grid small{font:9px ui-monospace,monospace;color:#8c9e82}.atlas-empty{display:flex;flex-direction:column;align-items:center;padding:28px 0 8px;gap:20px;color:#879c7d;font-size:12px}.atlas-empty p{margin:0}.detail-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.detail-images figure{margin:0;text-align:center}.detail-images img{width:100%;height:190px;object-fit:contain;border-radius:8px;background:#e9f0e2;image-rendering:pixelated}.detail-images figure:last-child:not(:first-child) img{object-fit:cover;image-rendering:auto}.detail-images figcaption{font-size:10px;color:#93a385;padding-top:8px}.tank-fallback{position:absolute;inset:90px 5% 45px;z-index:2;background:#dcece1d9;border:1px solid #bdd6c8;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;color:#587667;font-size:12px}.tank-fallback>div{display:flex;flex-wrap:wrap;justify-content:center;overflow:auto;gap:10px;max-height:200px}.tank-fallback>div button{display:flex;flex-direction:column;align-items:center;border:0;background:none;color:inherit}.tank-fallback img{width:85px;height:65px;object-fit:contain;image-rendering:pixelated}.tank-image-error{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);font-size:11px;background:#fff7df;border:0;border-radius:10px;padding:8px 12px;color:#987a4d;z-index:3}@keyframes fish-reveal{from{opacity:0;transform:translateY(20px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(min-width:1450px){.tank-stage{height:580px}.room-intro{padding-top:52px}}
-@media(max-width:700px){.fish-room{padding:0 6%}.room-header{height:82px}.room-brand{font-size:18px;gap:8px;letter-spacing:2px}.room-brand-icon{width:35px;height:35px}.room-brand small{font-size:7px}.room-header nav{gap:14px;font-size:11px}.room-nav-active{display:none}.quiet-button{font-size:11px}.room-intro{padding-top:30px;align-items:flex-end}.room-intro h1{font-size:29px;line-height:1.5;margin-top:10px}.mobile-break{display:block}.room-intro p{font-size:11px;letter-spacing:0}.room-eyebrow{font-size:8px;letter-spacing:1.5px}.resident-count{gap:8px;margin-bottom:4px}.resident-count strong{font-size:36px}.resident-count span{font-size:9px;letter-spacing:0}.tank-stage{height:330px;margin-top:0;width:calc(100% + 8vw);margin-left:-4vw}.tank-label{top:24px;left:4vw}.tank-label>span:last-child{display:none}.tank-controls{bottom:0;font-size:10px;gap:7px}.sample-label{bottom:40px;right:4vw;font-size:9px}.tank-bottom{margin-top:14px;padding:20px 0 10px;gap:10px}.tank-caption{font-size:11px;gap:7px;max-width:57%}.tank-caption small{font-size:9px;line-height:1.6;letter-spacing:0}.tiny-fish{display:none}.add-catch{font-size:11px;gap:8px;padding:8px 12px 8px 8px;flex-shrink:0}.add-catch>span{width:27px;height:27px}.add-catch>svg{display:none}.try-fish{font-size:10px}.room-notice{font-size:11px}.room-footer{padding:20px 0;font-size:9px;letter-spacing:0}.room-footer>span:last-child{font-size:8px}.room-footer i{padding:0 4px}.fish-dialog{padding:24px!important;max-width:calc(100% - 36px)!important;max-height:90svh;overflow-y:auto}.fish-dialog-title{font-size:23px!important}.atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.swimmer-shortcuts{gap:6px;margin-top:0}.swimmer-shortcuts button{font-size:10px}.tank-fallback{inset:65px 4vw 40px;font-size:11px;text-align:center}.tank-image-error{bottom:40px;font-size:10px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Subtle mineral paper grain texture across the viewport */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.024;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 
-/* One water surface continues behind the page and the transparent 2D tank. */
-body{background:#d8ece5}.fish-room{position:relative;z-index:1}.room-intro h1{font-size:clamp(40px,5.5vw,66px);letter-spacing:1px}.room-intro h1>span{color:#387d74}.tank-stage{height:440px;margin:32px 0 24px;border:2px solid #628d8280;border-radius:22px;background:#fafff80d;box-shadow:inset 0 0 0 7px #f8fff725,0 12px 30px #346b6310;overflow:hidden}.tank-stage::before{content:"";position:absolute;inset:9px;border:1px solid #f7fff780;border-radius:13px;pointer-events:none;z-index:2}.flat-aquarium{position:absolute;inset:54px 24px 56px;width:auto;height:auto;overflow:hidden}.tank-label{top:23px;left:27px;color:#46786d}.tank-controls{bottom:20px;color:#47776b;z-index:3}.sample-label{right:25px;bottom:24px;color:#647d6c;z-index:3}.pixel-swimmer{position:absolute;left:50%;top:50%;width:140px;height:140px;transform:translate(-50%,-50%);padding:0;border:0;background:none!important;box-shadow:none;line-height:0;border-radius:24px;animation:fish-reveal .7s ease-out}.pixel-swimmer img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;user-select:none}.pixel-swimmer:hover img{filter:drop-shadow(0 0 6px #fff8)}.pixel-swimmer:focus-visible{outline:2px dashed #3a7669;outline-offset:0}.room-header,.tank-bottom{border-color:#38675c25}.tank-caption,.room-footer{color:#537c6e}.swimmer-shortcuts button{background:#f4fff044;border-color:#638c7840}.room-notice{color:#396b5c}
-@media(min-width:1450px){.tank-stage{height:480px}}
-@media(max-width:700px){.room-intro h1{font-size:40px}.room-intro p{max-width:210px;line-height:1.8}.tank-stage{height:330px;width:100%;margin:25px 0 18px;border-radius:17px}.flat-aquarium{inset:52px 10px 68px}.tank-label{left:20px;top:22px}.tank-controls{bottom:18px;font-size:9px}.sample-label{right:20px;bottom:48px;font-size:9px}.tank-caption{font-size:10px}.resident-count strong{font-size:32px}}
-@media(prefers-reduced-motion:reduce){.pixel-swimmer{animation:none}}
-
-/* A fishing collection box, with handheld-game framing over the shared water. */
-.fish-room{max-width:1240px}.room-header{height:84px}.room-brand{font-size:18px;letter-spacing:2px}.room-brand-icon{border:2px solid #477869;border-radius:0;background:#f3f8db88}.room-eyebrow{font-family:ui-monospace,monospace;font-weight:700;color:#4d7864;letter-spacing:2px}.room-intro{padding-top:30px}.room-intro h1{font-family:"PingFang TC",Arial,sans-serif;font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:4px;margin:12px 0}.room-intro h1>span{color:#3c7961;margin-left:5px}.resident-count strong{font-weight:700;font-size:40px}.tank-stage{margin-top:24px;border:4px solid #527c68;border-radius:4px;height:440px;background:#e9f8d72a;box-shadow:0 0 0 3px #e7f1d6,0 0 0 5px #70907b}.tank-stage::before{inset:53px 13px 56px;border:1px solid #60876b55;border-radius:0;background-image:linear-gradient(#5779690d 1px,transparent 1px),linear-gradient(90deg,#5779690d 1px,transparent 1px);background-size:calc(100% / 6) calc(100% / 3);z-index:0}.tank-label{left:0;right:0;top:0;height:43px;padding:0 22px;background:#e4f0d5b3;border-bottom:2px solid #759681;letter-spacing:3px;font-family:ui-monospace,monospace;font-size:14px;font-weight:800;color:#3e6756}.tank-label>span:last-child{font-family:inherit;font-size:11px;letter-spacing:2px;color:#55795f;margin-left:auto}.status-dot{width:7px;height:7px;border-radius:0;box-shadow:none;background:#60936b}.flat-aquarium{inset:55px 14px 57px;z-index:1}.tank-controls{bottom:13px;left:20px;transform:none;color:#52725b;font-size:10px}.motion-button{width:27px;height:27px;border:2px solid #74917c;border-radius:0;background:#eff5d6a6;color:#4f705a}.sample-label{bottom:21px;right:19px;color:#59755f;font-size:10px}.pixel-swimmer{border-radius:0}.pixel-swimmer:focus-visible{outline:2px dashed #437250;outline-offset:-8px}.add-catch{border:2px solid #456c52;border-radius:2px;background:#5b805d;color:#f7f8d9;box-shadow:3px 3px 0 #3d634844;font-weight:700;letter-spacing:1px;transition:background .15s,transform .15s}.add-catch>span{border-radius:0;background:#eff3cf;color:#55734e}.add-catch:hover{background:#6d946a;transform:translateY(-2px)}.swimmer-shortcuts button{border-radius:2px;border:1px solid #75917c;background:#ecf3da70;color:#456e51}.room-header nav{font-size:12px}.room-nav-active{font-weight:700;color:#3d7259}.room-footer{font-size:9px}.fish-dialog{border-radius:4px!important;border:3px solid #638468!important;background:#f3f6e6}.fish-primary{border-radius:2px;border:2px solid #426746;background:#62805b;font-weight:700}.upload-zone,.form-row input,.atlas-grid button{border-radius:2px}.fish-dialog-title{font-family:"PingFang TC",Arial,sans-serif;font-weight:800!important}
-@media(max-width:700px){.room-header{height:74px}.room-brand{font-size:16px}.room-intro h1{font-size:28px;letter-spacing:2px}.resident-count strong{font-size:30px}.tank-stage{height:330px;width:100%;border-radius:3px;margin:24px 0}.tank-label{top:0;left:0;font-size:12px;padding:0 16px;height:41px}.tank-label>span:last-child{display:block;font-size:10px}.tank-stage::before{inset:51px 9px 66px}.flat-aquarium{inset:53px 10px 68px}.tank-controls{bottom:13px;left:14px;font-size:8px;gap:5px}.sample-label{bottom:21px;right:12px;font-size:8px}.add-catch{font-size:11px;box-shadow:2px 2px 0 #3d634844}.fish-dialog{border-radius:4px!important}}
-
-/* The collection itself: only a white frame and row-major pixel fish. */
-.fish-room{min-height:100svh;max-width:1240px;display:block;padding:0 6%}.minimal-collection{width:100%;position:relative}.minimal-fish-frame{border:4px solid #fff;background:transparent;min-height:420px;max-height:72svh;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff80 transparent}.fish-box-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row;gap:12px;padding:28px;align-content:start}.fish-box-slot{display:grid;place-items:center;aspect-ratio:1;padding:7px;border:0;background:transparent;min-width:0}.fish-box-slot img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;animation:fish-idle 2.7s ease-in-out infinite}.fish-box-slot:hover img{filter:drop-shadow(0 0 5px #fff9)}.fish-box-slot:focus-visible{outline:2px dashed white;outline-offset:-2px}.fish-box-grid[data-paused=true] img{animation-play-state:paused}.minimal-tools{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.minimal-tools button{display:grid;place-items:center;width:32px;height:32px;border:0;background:transparent;color:#fff;opacity:.8;padding:0}.minimal-tools button:hover,.minimal-tools button:focus-visible{opacity:1;background:#ffffff20;outline-color:#fff}.minimal-load-error{font-size:12px;color:#3a665a;margin-top:12px;text-align:center}.minimal-load-error button{background:none;border:0;text-decoration:underline;margin-left:8px}@keyframes fish-idle{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-2px) rotate(.6deg)}}
-@media(max-width:700px){.fish-room{padding:0 6%}.minimal-fish-frame{min-height:360px;border-width:3px;max-height:74svh}.fish-box-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px}.fish-box-slot{padding:4px}.minimal-tools{margin-top:12px;gap:6px}}
-@media(prefers-reduced-motion:reduce){.fish-box-slot img{animation:none}}
-
-.minimal-fish-frame{margin-top:24px}.outside-tank-tools{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:12px 0}.outside-tank-tools .quiet-button{font-size:10px}.tank-bottom{padding-top:20px}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

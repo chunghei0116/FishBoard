@@ -2,7 +2,7 @@
 import { useLoading } from "./loading-dialog";
 import { useEffect, useRef, useState } from "react";
 import { useContentNavigation as useRouter } from "./content-navigation";
-import { X, Camera, Sun, Moon } from "lucide-react";
+import { X, Camera, Sun, Moon, Sparkles } from "lucide-react";
 import { useFishLog } from "./provider";
 import { LocationInput } from "./location-input";
 import {
@@ -308,6 +308,10 @@ export default function AddCatch({
                   <small className="fl-wide fl-name-hint" id="fish-name-hint">
                     中文或英文，填一個即可。
                   </small>
+                  <p className="fl-wide fl-ai-hint">
+                    <Sparkles size={15} aria-hidden="true" />
+                    新魚種會根據上載魚相自動生成透明像素魚圖鑑。
+                  </p>
                 </>
               )}
               <label className="fl-measurement">

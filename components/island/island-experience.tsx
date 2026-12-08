@@ -25,8 +25,10 @@ import {
 import { stations, type StationId, type Point } from "@/lib/island-world";
 import { IslandJoystick } from "./island-joystick";
 import { useFishLog } from "@/components/fishlog/provider";
+
 const Popup = lazy(() => import("./island-popup").then((m) => ({ default: m.IslandPopup })));
 const Scene = lazy(() => import("./island-scene"));
+
 const icons = {
   aquarium: Fish,
   journal: BookOpen,
@@ -34,6 +36,15 @@ const icons = {
   map: Map,
   cabin: House,
 };
+
+const stationCopy: Record<StationId, { name: string; action: string }> = {
+  aquarium: { name: "像素水族箱", action: "查看收藏魚種" },
+  journal: { name: "漁獲日誌", action: "重溫水邊紀錄" },
+  toolbox: { name: "新增漁獲工具箱", action: "記下新漁獲" },
+  map: { name: "釣獲地圖板", action: "探索釣魚水域" },
+  cabin: { name: "釣手小屋", action: "設定、帳戶與釣組" },
+};
+
 export default function IslandExperience() {
   const { loading, error } = useFishLog();
   const [panel, setPanel] = useState<string | null>(null);
@@ -72,47 +83,51 @@ export default function IslandExperience() {
       </Suspense>
       {!ready && (
         <div className="island-loading">
-          <Anchor size={30} />
-          <p>Finding your little island…</p>
+          <Anchor size={28} />
+          <p>正在前往你的漁夫小島…</p>
         </div>
       )}
-      {error && <p className="island-service-notice" role="alert">{error} <button onClick={() => open("journal")}>開啟漁獲日誌</button></p>}
+      {error && (
+        <p className="island-service-notice" role="alert">
+          {error} <button onClick={() => open("journal")}>開啟漁獲日誌</button>
+        </p>
+      )}
       <header className="island-header">
         <Link href="/" className="island-brand">
           <span className="island-brand-icon">
-            <Fish size={25} />
+            <Fish size={20} />
           </span>
           <span>
-            FISH LOG<small>A LITTLE CLOSER TO THE WATER</small>
+            Fishboard<small>釣魚日和 · 潮汐手帖</small>
           </span>
         </Link>
         <div className="island-header-right">
           <span className="island-weather">
-            <Sun size={17} /> A good day to take it slow
+            <Sun size={15} /> 微風正好，慢慢出釣
           </span>
           <button
             className="island-menu-button"
             onClick={() => setMenu(!menu)}
             aria-expanded={menu}
           >
-            Your island <ChevronDown size={15} />
+            探索小島 <ChevronDown size={15} />
           </button>
         </div>
       </header>
       <section className="island-intro">
-        <span className="island-eyebrow">WELCOME TO YOUR OWN LITTLE WORLD</span>
+        <span className="island-eyebrow">HARBOR MINERAL · 私人水域</span>
         <h1>
-          Less hurry.
+          慢一點，
           <br />
-          More fishing.
+          多釣一點。
         </h1>
         <p>
-          A place for your catches.
+          記下每一次漁獲，
           <br />
-          And a little room to wander.
+          留一片可以漫步的水域。
         </p>
         <span className="island-location">
-          <span /> Fisherman’s Island
+          <span /> 漁夫小島 · 22°18&apos;N
         </span>
       </section>
       {menu && (
@@ -122,7 +137,7 @@ export default function IslandExperience() {
             return (
               <button key={s.id} onClick={() => open(s.id)}>
                 <Icon size={17} />
-                {s.name}
+                {stationCopy[s.id].name}
                 <ArrowUpRight size={14} />
               </button>
             );
@@ -131,7 +146,7 @@ export default function IslandExperience() {
       )}
       <aside className="island-compass" aria-label="Island orientation">
         <span>N</span>
-        <Compass size={37} strokeWidth={1} />
+        <Compass size={34} strokeWidth={1.2} />
         <small>MAKE YOURSELF AT HOME</small>
       </aside>
       {guide && (
@@ -139,17 +154,17 @@ export default function IslandExperience() {
           <button
             className="guide-close"
             onClick={() => setGuide(false)}
-            aria-label="Dismiss welcome tip"
+            aria-label="關閉導覽提示"
           >
             <X size={14} />
           </button>
           <span className="guide-icon">
-            <Package size={22} />
+            <Package size={20} />
           </span>
           <div>
-            <small>YOUR FIRST STOP</small>
-            <h2>Every catch has a story.</h2>
-            <p>Find the red toolbox to add yours.</p>
+            <small>第一站提示</small>
+            <h2>每一尾都有故事。</h2>
+            <p>走到紅色工具箱旁邊，就可以上載魚相並生成像素魚。</p>
             <button
               onClick={() =>
                 document
@@ -159,7 +174,7 @@ export default function IslandExperience() {
                   )
               }
             >
-              Let’s wander over <ArrowUpRight size={14} />
+              帶我去工具箱 <ArrowUpRight size={14} />
             </button>
           </div>
         </aside>
@@ -169,38 +184,38 @@ export default function IslandExperience() {
           <button onClick={() => open(nearby.id)}>
             <kbd>E</kbd>
             <span>
-              <small>{nearby.name}</small>
-              {nearby.action}
+              <small>{stationCopy[nearby.id].name}</small>
+              {stationCopy[nearby.id].action}
             </span>
-            <ArrowUpRight size={20} />
+            <ArrowUpRight size={18} />
           </button>
         ) : (
           <span className="island-wander">
-            <span /> Click the ground to wander
+            <span /> 點擊地面自由漫步
           </span>
         )}
       </div>
       <footer className="island-bottom">
         <div className="island-controls">
-          <Keyboard size={17} />
+          <Keyboard size={16} />
           <span>
             <kbd>W</kbd>
             <kbd>A</kbd>
             <kbd>S</kbd>
-            <kbd>D</kbd> to walk
+            <kbd>D</kbd> 行走
           </span>
           <i />
           <span>
-            <kbd>E</kbd> to interact
+            <kbd>E</kbd> 互動
           </span>
         </div>
-        <div className="island-bottom-note">YOUR WATERS. YOUR STORIES.</div>
+        <div className="island-bottom-note">MY WATERS · MY CATCHES</div>
         <button
           className="island-guide-toggle"
           onClick={() => setGuide(!guide)}
           aria-expanded={guide}
         >
-          A little guidance <span>?</span>
+          小島導覽 <span>?</span>
         </button>
       </footer>
       {panel && <Suspense fallback={null}><Popup initialHref={panel} onClose={close} /></Suspense>}

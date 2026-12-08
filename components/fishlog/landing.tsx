@@ -37,6 +37,7 @@ export default function Landing() {
         <figcaption>不同水域，同一份熱愛。</figcaption>
       </figure>
       <section className="fl-login-widget" aria-label="Google 登入">
+        <span className="fl-login-coord">22°18&apos;N · 114°11&apos;E · 私人水域手帖</span>
         <span className="fl-login-label">我的水域，我的漁獲。</span>
         <h1>
           每一尾漁獲，

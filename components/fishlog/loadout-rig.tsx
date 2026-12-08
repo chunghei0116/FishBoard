@@ -56,7 +56,7 @@ export default function LoadoutRig({ active }: { active: RigSlot | null }) {
     key.shadow.normalBias = 0.015;
     key.shadow.camera.updateProjectionMatrix();
     const backdropMaterial = new THREE.MeshStandardMaterial({
-      color: 0xdfe8f2,
+      color: 0xe7efee,
       roughness: 0.95,
     });
     const backdrop = new THREE.Mesh(
@@ -66,7 +66,7 @@ export default function LoadoutRig({ active }: { active: RigSlot | null }) {
     backdrop.position.z = -1.6;
     backdrop.receiveShadow = true;
     scene.add(backdrop);
-    const grid = new THREE.GridHelper(30, 60, 0xb7cce3, 0xcbd9e9);
+    const grid = new THREE.GridHelper(30, 60, 0xb4c9c6, 0xc9d9d7);
     grid.rotation.x = Math.PI / 2;
     grid.position.z = -1.59;
     const gridMaterial = grid.material as THREE.LineBasicMaterial;
@@ -150,7 +150,7 @@ export default function LoadoutRig({ active }: { active: RigSlot | null }) {
         mat.transparent = mat.opacity < 1;
         mat.depthWrite = mat.opacity === 1;
         if (slot && mat.userData.slot === slot) {
-          mat.emissive.set(0x0c4986);
+          mat.emissive.set(0x0e6b74);
           mat.emissiveIntensity = 0.65;
         }
         mat.needsUpdate = true;
@@ -254,8 +254,8 @@ export default function LoadoutRig({ active }: { active: RigSlot | null }) {
         controller.current = {
           highlight,
           theme: (dark) => {
-            backdropMaterial.color.set(dark ? 0x152333 : 0xdfe8f2);
-            gridMaterial.color.set(dark ? 0x45617d : 0xb7cce3);
+            backdropMaterial.color.set(dark ? 0x152529 : 0xe7efee);
+            gridMaterial.color.set(dark ? 0x2d4b52 : 0xb4c9c6);
             hemi.intensity = dark ? 2.7 : 2;
             key.intensity = dark ? 4 : 3.2;
             draw();

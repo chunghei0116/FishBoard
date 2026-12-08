@@ -13,29 +13,38 @@ import {
 import PixelFish from "./pixel-fish";
 import DeleteCatch from "./delete-catch";
 import { CatchRows } from "./catch-log";
+
 const CatchEditor = dynamic(() => import("./add-catch"), { ssr: false });
+
 export function Collection() {
   const { data, loading } = useFishLog();
   const species = summarizeSpecies(data.species, data.catches);
   return (
     <>
       <div className="fl-page-heading">
+        <span className="fl-eyebrow">SPECIES ARCHIVE</span>
         <h1>
           魚種圖鑑<span className="fl-heading-count">{species.length}</span>
         </h1>
+        <p>每釣獲一個新魚種，專屬像素標本便會收錄於此。</p>
       </div>
       <div className="fl-collection">
         {species.map((fish, index) => (
           <Link className="fl-species-card" key={fish.id} href={`/species/${fish.id}`}>
-            <span className="fl-species-number">
-              {String(index + 1).padStart(2, "0")} / 已解鎖
-            </span>
-            <PixelFish species={fish} />
+            <div className="fl-species-card-head">
+              <span className="fl-species-number">
+                NO. {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="fl-species-badge">已解鎖</span>
+            </div>
+            <div className="fl-species-stage">
+              <PixelFish species={fish} />
+            </div>
             <h2>{speciesName(fish)}</h2>
             {fish.chineseName && fish.englishName && (
               <p>{fish.englishName.toUpperCase()}</p>
             )}
-            <div>
+            <div className="fl-species-stats">
               <span>{fish.totalCaught} 次釣獲</span>
               <span>最長 {fish.bestLength ?? "—"} 厘米</span>
             </div>
@@ -43,11 +52,15 @@ export function Collection() {
         ))}
       </div>
       {!species.length && !loading && (
-        <div className="fl-empty">第一筆漁獲儲存後，魚種就會出現喺呢度。</div>
+        <div className="fl-empty">
+          <h2>尚未解鎖魚種</h2>
+          <p>第一筆漁獲儲存後，專屬像素魚就會出現在這份圖鑑之中。</p>
+        </div>
       )}
     </>
   );
 }
+
 export function SpeciesDetail({ id }: { id: string }) {
   const { data, loading } = useFishLog();
   const fish = summarizeSpecies(data.species, data.catches).find(
@@ -65,6 +78,7 @@ export function SpeciesDetail({ id }: { id: string }) {
           <PixelFish species={fish} />
         </div>
         <div>
+          <span className="fl-eyebrow">SPECIMEN RECORD</span>
           <h1>{speciesName(fish)}</h1>
           {fish.chineseName && fish.englishName && (
             <p className="fl-latin">{fish.englishName.toUpperCase()}</p>
@@ -99,6 +113,7 @@ export function SpeciesDetail({ id }: { id: string }) {
     </>
   );
 }
+
 export function CatchDetail({ id }: { id: string }) {
   const [editing, setEditing] = useState(false);
   const { data, loading } = useFishLog();
@@ -106,18 +121,23 @@ export function CatchDetail({ id }: { id: string }) {
     fish = data.species.find((s) => s.id === record?.speciesId);
   if (loading && (!record || !fish)) return null;
   if (!record || !fish) return <Missing />;
-  const fields = [
+
+  const outingFields: Array<[string, string | undefined, boolean?]> = [
     ["日期", record.date],
     ["時段", catchTimeLabel(record)],
-    ["地點", record.location],
+    ["地點", record.location, true],
     ["長度", record.length ? `${record.length} 厘米` : undefined],
     ["重量", record.weight ? `${record.weight} 克` : undefined],
+  ];
+
+  const gearFields: Array<[string, string | undefined]> = [
     ["釣竿", record.rod],
     ["魚輪", record.reel],
     ["主線", record.line],
     ["前導線", record.leaderLine],
     ["擬餌／魚餌", record.lure],
   ];
+
   return (
     <>
       <Link className="fl-back" href="/journal#catch-log">
@@ -137,7 +157,7 @@ export function CatchDetail({ id }: { id: string }) {
             className="fl-edit-catch"
             onClick={() => setEditing(true)}
           >
-            <Pencil size={16} aria-hidden="true" /> 編輯漁獲
+            <Pencil size={15} aria-hidden="true" /> 編輯漁獲
           </button>
           <DeleteCatch id={record.id} name={speciesName(fish)} />
         </div>
@@ -146,6 +166,7 @@ export function CatchDetail({ id }: { id: string }) {
         <div>
           <div className="fl-detail-pixel">
             <PixelFish species={fish} />
+            <span>像素魚標本</span>
           </div>
           <figure className="fl-original">
             {record.photo ? (
@@ -157,16 +178,30 @@ export function CatchDetail({ id }: { id: string }) {
           </figure>
         </div>
         <div>
-          <dl className="fl-field-list">
-            {fields.map(([label, value]) => (
-              <div key={label}>
+          <dl className="fl-spec-grid">
+            {outingFields.map(([label, value, wide]) => (
+              <div className={`fl-spec-card${wide ? " is-wide" : ""}`} key={label}>
                 <dt>{label}</dt>
                 <dd>{value || "未記錄"}</dd>
               </div>
             ))}
           </dl>
+          <section className="fl-gear-snapshot" aria-label="當日釣組裝備">
+            <div className="fl-gear-snapshot-head">
+              <h2>釣組快照</h2>
+              {record.gearName && <span className="fl-gear-pill">{record.gearName}</span>}
+            </div>
+            <dl className="fl-field-list">
+              {gearFields.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value || "未記錄"}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
           <section className="fl-notes">
-            <h2>備註</h2>
+            <h2>水邊筆記</h2>
             <p>{record.note || "未記錄"}</p>
           </section>
         </div>
@@ -177,6 +212,7 @@ export function CatchDetail({ id }: { id: string }) {
     </>
   );
 }
+
 function Missing() {
   return (
     <div className="fl-empty">

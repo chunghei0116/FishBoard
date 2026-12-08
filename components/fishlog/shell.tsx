@@ -64,22 +64,31 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   });
   if (!contentPath && path === "/") return <>{children}</>;
   if (!user) return <div className="fl-shell fl-shell-guest"><header className="fl-header"><Brand /><ThemeSwitch /></header><Landing /></div>;
+  const speciesCount = new Set(data.catches.map(c => c.speciesId)).size;
   return <>
     <div className="fl-shell fl-app-shell">
+      <a href="#main-content" className="fl-skip-link">跳至主要內容</a>
       <aside className="fl-sidebar">
-        <Brand /><p className="fl-sidebar-label">我的釣魚日誌</p>
+        <Brand /><p className="fl-sidebar-label">潮汐手帖</p>
         <nav aria-label="桌面主要導覽">{navLinks(false)}</nav>
-        <div className="fl-sidebar-note"><b>一尾一故事</b><p>慢慢記下每次與水邊相遇。</p></div>
+        <div className="fl-sidebar-note">
+          <b>一尾一故事</b>
+          <p>慢慢記下每次與水邊相遇。</p>
+          <div className="fl-sidebar-meta">
+            <span><strong>{data.catches.length}</strong>漁獲</span>
+            <span><strong>{speciesCount}</strong>魚種</span>
+          </div>
+        </div>
       </aside>
       <div className="fl-workspace">
         <header className="fl-header fl-app-header">
           <div className="fl-mobile-brand"><Brand /></div>
-          <p className="fl-breadcrumb">我的空間 <span>/</span> <b>{activeLabel}</b></p>
+          <p className="fl-breadcrumb">我的水域 <span>/</span> <b>{activeLabel}</b></p>
           <div className="fl-header-actions"><ThemeSwitch />
-            <button className="fl-primary fl-desktop-add" onClick={() => setAdding(true)}><Plus size={18} />新增漁獲</button>
+            <button className="fl-primary fl-desktop-add" onClick={() => setAdding(true)}><Plus size={17} />新增漁獲</button>
           </div>
         </header>
-        <main className="fl-main-content">
+        <main id="main-content" className="fl-main-content">
           {error && <p className="fl-error" role="alert">{error} <Link href="/settings">登入設定 <ArrowUpRight size={14} /></Link></p>}
           {children}
         </main>

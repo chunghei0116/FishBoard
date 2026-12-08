@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import "./fishlog.css";
-import "./fishboard-ui.css";
 import "./fishboard-home.css";
 import "./island.css";
 import { FishLogProvider } from "@/components/fishlog/provider";
@@ -15,7 +15,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 export const metadata: Metadata = {
-  title: "釣魚日誌 · 我的水域，我的漁獲。",
+  title: "Fishboard · 釣魚日和",
   description: "留住每一次漁獲，收藏每一個水邊故事。",
   icons: { icon: "/favicon.svg" },
 };
@@ -26,7 +26,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="zh-HK" suppressHydrationWarning>
-      <body className={GeistSans.variable}>
+      <body className={`${GeistSans.variable} ${GeistMono.variable}`}>
         <JournalTheme>
           <LoadingProvider>
             <FishLogProvider>

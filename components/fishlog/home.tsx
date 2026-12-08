@@ -41,6 +41,7 @@ export default function Home({ className = "" }: { className?: string }) {
           <p>每一次拋竿，都有值得留住的片刻。<br />收藏漁獲，記下屬於你的水邊日常。</p>
           <div className="fh-hero-actions">
             <a className="fh-button fh-button-secondary" href="#catch-log">瀏覽紀錄 <ArrowDown size={17} aria-hidden="true" /></a>
+            <Link className="fh-text-link" href="/collection">探索圖鑑 <ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>
         </div>
         <figure className="fh-hero-media">

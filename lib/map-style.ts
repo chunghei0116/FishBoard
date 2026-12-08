@@ -1,5 +1,5 @@
 import type { StyleSpecification } from "maplibre-gl";
-/** Retain labels and source attribution, with a restrained water/land palette. */
+/** Retain labels and source attribution, with a restrained Harbor Mineral water/land palette. */
 export function journalMapStyle(
   style: StyleSpecification,
   dark: boolean,
@@ -11,7 +11,7 @@ export function journalMapStyle(
       if (layer.type === "background")
         return {
           ...layer,
-          paint: { ...paint, "background-color": dark ? "#111c28" : "#f7f9fc" },
+          paint: { ...paint, "background-color": dark ? "#0b1518" : "#f2f6f5" },
         } as typeof layer;
       if (layer.type === "fill") {
         const water = layer.id.includes("water");
@@ -21,11 +21,11 @@ export function journalMapStyle(
             ...paint,
             "fill-color": water
               ? dark
-                ? "#1e3c56"
-                : "#cfe9fb"
+                ? "#13343b"
+                : "#cde4e6"
               : dark
-                ? "#1b2937"
-                : "#f0f3f7",
+                ? "#142327"
+                : "#e8efee",
           },
         } as typeof layer;
       }
@@ -36,10 +36,10 @@ export function journalMapStyle(
             ...paint,
             "line-color": layer.id.includes("water")
               ? dark
-                ? "#315577"
-                : "#badff7"
+                ? "#24525c"
+                : "#9cc8cc"
               : dark
-                ? "#304152"
+                ? "#233a40"
                 : "#ffffff",
           },
         } as typeof layer;
@@ -48,8 +48,8 @@ export function journalMapStyle(
           ...layer,
           paint: {
             ...paint,
-            "text-color": dark ? "#a5bacd" : "#7c8d9e",
-            "text-halo-color": dark ? "#111c28" : "#ffffff",
+            "text-color": dark ? "#8ea9ad" : "#4e686c",
+            "text-halo-color": dark ? "#0b1518" : "#ffffff",
           },
         } as typeof layer;
       if (layer.type === "raster")
