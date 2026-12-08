@@ -18,36 +18,36 @@
   scrollbar-gutter: stable;
 }
 
-/* Harbor Mineral · 潮汐手帖 — Unified Light & Dark Design Tokens */
+/* Sea-Breeze Minimal · 海風極簡 — Unified Light & Dark Tokens */
 :root {
   color-scheme: light;
-  --fl-bg: #f2f6f5;
-  --fl-surface: #fafcfb;
-  --fl-surface-2: #e7efee;
-  --fl-text: #102427;
-  --fl-muted: #4e686c;
-  --fl-border: #d3e0de;
-  --fl-border-strong: #b4c9c6;
-  --fl-blue: #0e6b74;
-  --fl-accent: #0e6b74;
-  --fl-accent-hover: #0a545c;
-  --fl-soft: #dff0ef;
-  --fl-danger: #c8474b;
-  --fl-glass: rgba(250, 252, 251, 0.82);
-  --fl-glass-hover: rgba(14, 107, 116, 0.08);
-  --fl-glass-active: rgba(14, 107, 116, 0.14);
-  --fl-shadow: 16, 36, 39;
+  --fl-bg: #f6fafb;
+  --fl-surface: #ffffff;
+  --fl-surface-2: #edf5f7;
+  --fl-text: #182930;
+  --fl-muted: #647d87;
+  --fl-border: #dde9ec;
+  --fl-border-strong: #c2d6dc;
+  --fl-blue: #2b7c96;
+  --fl-accent: #2b7c96;
+  --fl-accent-hover: #216378;
+  --fl-soft: #e6f2f6;
+  --fl-danger: #b84a52;
+  --fl-glass: rgba(246, 250, 251, 0.88);
+  --fl-glass-hover: rgba(43, 124, 150, 0.06);
+  --fl-glass-active: rgba(43, 124, 150, 0.12);
+  --fl-shadow: 24, 41, 48;
 
   --fl-sans: var(--font-geist-sans, "PingFang HK"), "PingFang HK", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
   --fl-mono: var(--font-geist-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --fl-radius-outer: 20px;
-  --fl-radius-well: 14px;
-  --fl-radius-control: 12px;
-  --fl-radius-chip: 8px;
+  --fl-radius-outer: 10px;
+  --fl-radius-well: 8px;
+  --fl-radius-control: 6px;
+  --fl-radius-chip: 4px;
 
-  --fl-nav-bottom: max(14px, env(safe-area-inset-bottom, 0px));
-  --fl-nav-dock-offset: 76px;
+  --fl-nav-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  --fl-nav-dock-offset: 70px;
 
   /* Mapped shadcn tokens */
   --background: var(--fl-bg);
@@ -56,8 +56,8 @@
   --card-foreground: var(--fl-text);
   --popover: var(--fl-surface);
   --popover-foreground: var(--fl-text);
-  --primary: var(--fl-accent);
-  --primary-foreground: #ffffff;
+  --primary: var(--fl-text);
+  --primary-foreground: var(--fl-surface);
   --secondary: var(--fl-surface-2);
   --secondary-foreground: var(--fl-text);
   --muted: var(--fl-surface-2);
@@ -68,11 +68,11 @@
   --border: var(--fl-border);
   --input: var(--fl-border);
   --ring: var(--fl-accent);
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   --sidebar: var(--fl-surface);
   --sidebar-foreground: var(--fl-text);
-  --sidebar-primary: var(--fl-accent);
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary: var(--fl-text);
+  --sidebar-primary-foreground: var(--fl-surface);
   --sidebar-accent: var(--fl-soft);
   --sidebar-accent-foreground: var(--fl-text);
   --sidebar-border: var(--fl-border);
@@ -81,25 +81,27 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --fl-bg: #0b1518;
-  --fl-surface: #122024;
-  --fl-surface-2: #192b30;
-  --fl-text: #e8f2f2;
-  --fl-muted: #8ea9ad;
-  --fl-border: #233a40;
-  --fl-border-strong: #314e56;
-  --fl-blue: #56c2c9;
-  --fl-accent: #56c2c9;
-  --fl-accent-hover: #72d1d7;
-  --fl-soft: #18363b;
-  --fl-danger: #f07e82;
-  --fl-glass: rgba(18, 32, 36, 0.84);
-  --fl-glass-hover: rgba(86, 194, 201, 0.12);
-  --fl-glass-active: rgba(86, 194, 201, 0.18);
-  --fl-shadow: 3, 10, 12;
+  --fl-bg: #0f181c;
+  --fl-surface: #142127;
+  --fl-surface-2: #1a2b32;
+  --fl-text: #e9f2f5;
+  --fl-muted: #88a4af;
+  --fl-border: #22363f;
+  --fl-border-strong: #2e4854;
+  --fl-blue: #7bc0d6;
+  --fl-accent: #7bc0d6;
+  --fl-accent-hover: #96cfe1;
+  --fl-soft: #19303a;
+  --fl-danger: #e58a90;
+  --fl-glass: rgba(15, 24, 28, 0.88);
+  --fl-glass-hover: rgba(123, 192, 214, 0.08);
+  --fl-glass-active: rgba(123, 192, 214, 0.14);
+  --fl-shadow: 4, 10, 14;
 
-  --primary-foreground: #091719;
-  --sidebar-primary-foreground: #091719;
+  --primary: var(--fl-text);
+  --primary-foreground: var(--fl-surface);
+  --sidebar-primary: var(--fl-text);
+  --sidebar-primary-foreground: var(--fl-surface);
 }
 
 @theme inline {
@@ -157,14 +159,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle mineral paper grain texture across the viewport */
+/* Ultra-subtle coastal stationery grain */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 9998;
   pointer-events: none;
-  opacity: 0.024;
+  opacity: 0.016;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 

@@ -1,4 +1,5 @@
-import IslandExperience from "@/components/island/island-experience";
+import HKWatersDashboard from "@/components/fishlog/hk-waters-dashboard";
+
 export default function Page() {
-  return <IslandExperience />;
+  return <HKWatersDashboard />;
 }

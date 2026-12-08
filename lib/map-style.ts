@@ -1,5 +1,5 @@
 import type { StyleSpecification } from "maplibre-gl";
-/** Retain labels and source attribution, with a restrained Harbor Mineral water/land palette. */
+/** Retain labels and source attribution, with a restrained Sea-Breeze Minimal water/land palette. */
 export function journalMapStyle(
   style: StyleSpecification,
   dark: boolean,
@@ -11,7 +11,7 @@ export function journalMapStyle(
       if (layer.type === "background")
         return {
           ...layer,
-          paint: { ...paint, "background-color": dark ? "#0b1518" : "#f2f6f5" },
+          paint: { ...paint, "background-color": dark ? "#0f181c" : "#f6fafb" },
         } as typeof layer;
       if (layer.type === "fill") {
         const water = layer.id.includes("water");
@@ -21,11 +21,11 @@ export function journalMapStyle(
             ...paint,
             "fill-color": water
               ? dark
-                ? "#13343b"
-                : "#cde4e6"
+                ? "#162c34"
+                : "#d8ecf2"
               : dark
-                ? "#142327"
-                : "#e8efee",
+                ? "#142127"
+                : "#eff5f6",
           },
         } as typeof layer;
       }
@@ -36,10 +36,10 @@ export function journalMapStyle(
             ...paint,
             "line-color": layer.id.includes("water")
               ? dark
-                ? "#24525c"
-                : "#9cc8cc"
+                ? "#264956"
+                : "#b0d4df"
               : dark
-                ? "#233a40"
+                ? "#22363f"
                 : "#ffffff",
           },
         } as typeof layer;
@@ -48,8 +48,8 @@ export function journalMapStyle(
           ...layer,
           paint: {
             ...paint,
-            "text-color": dark ? "#8ea9ad" : "#4e686c",
-            "text-halo-color": dark ? "#0b1518" : "#ffffff",
+            "text-color": dark ? "#88a4af" : "#647d87",
+            "text-halo-color": dark ? "#0f181c" : "#ffffff",
           },
         } as typeof layer;
       if (layer.type === "raster")

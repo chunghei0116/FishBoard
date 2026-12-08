@@ -31,12 +31,9 @@ export function Collection() {
       <div className="fl-collection">
         {species.map((fish, index) => (
           <Link className="fl-species-card" key={fish.id} href={`/species/${fish.id}`}>
-            <div className="fl-species-card-head">
-              <span className="fl-species-number">
-                NO. {String(index + 1).padStart(2, "0")}
-              </span>
-              <span className="fl-species-badge">已解鎖</span>
-            </div>
+            <span className="fl-species-number">
+              NO. {String(index + 1).padStart(2, "0")}
+            </span>
             <div className="fl-species-stage">
               <PixelFish species={fish} />
             </div>

@@ -86,11 +86,11 @@ export function LoadingDialog({ message }: { message?: string }) {
           >
             <path
               d="M24 24H36V16H52V12H76V16H92V24H104V40H92V48H76V52H52V48H36V40H24L8 52V12Z"
-              fill="#0e6b74"
+              fill="#2b7c96"
             />
-            <path d="M40 36H92V44H76V48H52V44H40Z" fill="#a8dce0" />
-            <path d="M52 12V4H76V12M52 52V60H76V52" fill="#d9eff0" />
-            <path d="M72 28H84V40H72Z" fill="#0a545c" />
+            <path d="M40 36H92V44H76V48H52V44H40Z" fill="#a9d2df" />
+            <path d="M52 12V4H76V12M52 52V60H76V52" fill="#e6f2f6" />
+            <path d="M72 28H84V40H72Z" fill="#216378" />
             <rect x="88" y="24" width="8" height="8" fill="#191919" />
             <rect x="88" y="24" width="3" height="3" fill="#fff" />
           </svg>

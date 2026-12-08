@@ -37,7 +37,7 @@ export default function Home({ className = "" }: { className?: string }) {
     <div ref={root} className={`fl-home overflow-x-hidden w-full max-w-full ${className}`}>
       <section className="fh-hero" aria-labelledby="home-title">
         <div className="fh-hero-copy">
-          <h1 id="home-title" className="max-w-6xl">在水邊，<span className="fh-inline-coast" aria-hidden="true" /><br />留下好故事。</h1>
+          <h1 id="home-title" className="max-w-6xl">在水邊，<br />留下好故事。</h1>
           <p>每一次拋竿，都有值得留住的片刻。<br />收藏漁獲，記下屬於你的水邊日常。</p>
           <div className="fh-hero-actions">
             <a className="fh-button fh-button-secondary" href="#catch-log">瀏覽紀錄 <ArrowDown size={17} aria-hidden="true" /></a>
