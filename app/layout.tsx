@@ -2,11 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
-import "./fishlog.css";
-import "./fishboard-home.css";
-import "./island.css";
-import "./redesign.css";
-import "./hgss.css";
+import "./minimal.css";
 import { FishLogProvider } from "@/components/fishlog/provider";
 import { JournalTheme } from "@/components/fishlog/theme";
 import { LoadingProvider } from "@/components/fishlog/loading-dialog";
@@ -19,8 +15,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Fishboard · 城都釣魚日誌",
-  description: "HGSS 復古掌機風釣魚紀錄與香港水域圖鑑，留住每一次大物上鉤。",
+  title: "Fishboard · 釣魚日誌",
+  description: "手機優先的香港個人釣魚日誌，十幾秒記低每一尾漁獲與魚種圖鑑。",
   icons: { icon: "/favicon.svg" },
 };
 

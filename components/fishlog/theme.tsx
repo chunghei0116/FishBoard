@@ -1,19 +1,26 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { ThemeProvider, useTheme } from "next-themes";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Palette, Sun } from "lucide-react";
 
 const subscribe = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
+
+export const THEME_OPTIONS = [
+  { id: "light", label: "純白極簡" },
+  { id: "warm", label: "暖紙手帳" },
+  { id: "dark", label: "低調霧黑" },
+] as const;
 
 export function JournalTheme({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider
       attribute="data-theme"
       defaultTheme="light"
+      themes={["light", "warm", "dark"]}
       enableSystem={false}
-      storageKey="fishlog-hgss-theme"
+      storageKey="fishlog-minimal-theme"
       disableTransitionOnChange
     >
       {children}
@@ -22,29 +29,32 @@ export function JournalTheme({ children }: { children: React.ReactNode }) {
 }
 
 export function ThemeSwitch() {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     subscribe,
     clientSnapshot,
     serverSnapshot,
   );
-  const silver = mounted && resolvedTheme === "dark";
+  const current = mounted ? theme || "light" : "light";
+  const next = current === "light" ? "warm" : current === "warm" ? "dark" : "light";
+  const label =
+    current === "dark" ? "低調霧黑" : current === "warm" ? "暖紙手帳" : "純白極簡";
+
   return (
     <button
       type="button"
       className="fl-theme-toggle"
-      role="switch"
-      aria-checked={silver}
-      aria-label={silver ? "魂銀主題（點擊切換心金）" : "心金主題（點擊切換魂銀）"}
-      title={silver ? "切換心金暖金主題 (HeartGold)" : "切換魂銀夜藍主題 (SoulSilver)"}
-      onClick={() => setTheme(silver ? "light" : "dark")}
+      aria-label={`目前主題：${label}，點擊切換`}
+      title={`外觀主題：${label}`}
+      onClick={() => setTheme(next)}
     >
-      {silver ? (
-        <Moon size={15} strokeWidth={2} aria-hidden="true" />
+      {current === "dark" ? (
+        <Moon size={16} strokeWidth={1.8} aria-hidden="true" />
+      ) : current === "warm" ? (
+        <Palette size={16} strokeWidth={1.8} aria-hidden="true" />
       ) : (
-        <Sun size={15} strokeWidth={2} aria-hidden="true" />
+        <Sun size={16} strokeWidth={1.8} aria-hidden="true" />
       )}
-      <span>{silver ? "魂銀" : "心金"}</span>
     </button>
   );
 }

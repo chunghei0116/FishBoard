@@ -1,5 +1,5 @@
-import HKWatersDashboard from "@/components/fishlog/hk-waters-dashboard";
+import Home from "@/components/fishlog/home";
 
 export default function Page() {
-  return <HKWatersDashboard />;
+  return <Home />;
 }

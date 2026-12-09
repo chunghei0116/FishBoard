@@ -54,12 +54,11 @@ test("homepage ends at the catch list and leaves creation to the navigation", as
   } finally { await act(async () => root.unmount()); }
 });
 
-test("empty journal retains the archive link and honest empty state", async () => {
+test("empty journal retains the honest empty state", async () => {
   homeFixture.data.catches = [];
   const root = createRoot(document.getElementById("root"));
   try {
     await act(async () => root.render(createElement(Home)));
-    assert.ok(document.querySelector('a[href="#catch-log"]'));
     assert.ok(document.querySelector('#catch-log .fl-empty'));
     assert.equal(document.querySelectorAll('.fl-catch-row').length, 0);
     assert.equal(document.querySelector('.fl-home').lastElementChild.className, 'fh-archive');
@@ -71,6 +70,7 @@ test("homepage search and combined year/location filters remain usable", async (
   const root = createRoot(document.getElementById("root"));
   try {
     await act(async () => root.render(createElement(Home)));
+    await act(async () => document.querySelector('.fl-filter-toggle-btn').click());
     const input = document.querySelector('input[type="search"]');
     await act(async () => {
       Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set.call(input, '大埔');
@@ -96,6 +96,6 @@ test("pending journal shows loading without an empty archive or zero statistics"
     assert.equal(document.querySelector('#catch-log .fl-empty'), null);
     assert.ok(document.querySelector('[aria-busy="true"]'));
     assert.ok(document.querySelector('[role="status"]').textContent.includes("讀取"));
-    assert.equal(document.querySelector('.fh-summary strong').textContent, '—筆');
+    assert.equal(document.querySelector('.fl-home-stats-line'), null);
   } finally { await act(async () => root.unmount()); homeFixture.loading = false; }
 });

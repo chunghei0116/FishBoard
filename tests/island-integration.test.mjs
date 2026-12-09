@@ -98,25 +98,22 @@ test("legacy catch-list bookmarks still open the full original journal", async (
   try { assert.deepEqual(navigation, []); assert.equal(popupProps.initialHref, "/journal#catch-log"); }
   finally { await unmount(); window.history.replaceState({}, "", "/"); }
 });
-test("island remains public while original journal authentication and navigation are retained", async () => {
+test("minimal 3-tab shell gates guests and exposes 漁獲, 圖鑑, 我的 without map nav", async () => {
   islandTest.path = "/"; islandTest.user = null;
-  let unmount = await mount(Shell, { children: h("p", {}, "小島內容") });
-  assert.ok(document.body.textContent.includes("小島內容"));
+  let unmount = await mount(Shell, { children: h("p", {}, "私人漁獲清單") });
+  assert.ok(document.body.textContent.includes("原有登入頁"));
+  assert.ok(!document.body.textContent.includes("私人漁獲清單"));
   assert.equal(document.querySelector('.fl-sidebar'), null);
   await unmount();
-  islandTest.path = "/journal";
-  unmount = await mount(Shell, { children: h("p", {}, "私人日誌內容") });
-  assert.ok(document.body.textContent.includes("原有登入頁"));
-  assert.ok(!document.body.textContent.includes("私人日誌內容"));
-  await unmount();
   islandTest.user = { uid: "test-owner" };
-  unmount = await mount(Shell, { children: h("p", {}, "私人日誌內容") });
+  unmount = await mount(Shell, { children: h("p", {}, "私人漁獲清單") });
   try {
-    assert.ok(document.body.textContent.includes("私人日誌內容"));
-    for (const href of ["/", "/journal", "/collection", "/map", "/settings"])
-      assert.ok(document.querySelector(`.fl-sidebar nav a[href="${href}"]`));
-    assert.equal(document.querySelectorAll('.fl-mobile-nav a').length, 5);
-  } finally { await unmount(); islandTest.path = "/"; }
+    assert.ok(document.body.textContent.includes("私人漁獲清單"));
+    for (const href of ["/", "/collection", "/settings"])
+      assert.ok(document.querySelector(`.fl-mobile-nav a[href="${href}"]`));
+    assert.equal(document.querySelectorAll('.fl-mobile-nav a').length, 3);
+    assert.equal(document.querySelector('.fl-mobile-nav a[href="/map"]'), null);
+  } finally { await unmount(); islandTest.path = "/"; islandTest.user = { uid: "test-owner" }; }
 });
 test("catch detail keeps the original photo, species image and editing controls with a journal return", async () => {
   const unmount = await mount(CatchDetail, { id: "record" });

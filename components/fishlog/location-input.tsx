@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { MapPin, LoaderCircle, Check, Compass } from "lucide-react";
+import { Check, LoaderCircle, MapPin } from "lucide-react";
 import type { Place } from "@/lib/place-search";
 
-const QUICK_HK_STATIONS = [
-  { id: "lei-yue-mun", name: "鯉魚門", channel: "維多利亞港東口", lng: 114.236, lat: 22.287 },
-  { id: "kap-shui-mun", name: "汲水門", channel: "馬灣海峽", lng: 114.057, lat: 22.345 },
-  { id: "tung-lung", name: "東龍洲", channel: "藍塘海峽", lng: 114.285, lat: 22.256 },
-  { id: "sai-kung", name: "牛尾海", channel: "西貢內海", lng: 114.305, lat: 22.362 },
-  { id: "tolo-channel", name: "赤門海峽", channel: "吐露港", lng: 114.268, lat: 22.463 },
-  { id: "east-lamma", name: "東博寮海峽", channel: "港島南區", lng: 114.132, lat: 22.212 },
+const COMMON_HK_SPOTS = [
+  { id: "sai-kung-pier", name: "西貢碼頭", lat: 22.3814, lng: 114.2737 },
+  { id: "clear-water-bay", name: "清水灣", lat: 22.2886, lng: 114.2896 },
+  { id: "lei-yue-mun", name: "鯉魚門", lat: 22.287, lng: 114.236 },
+  { id: "tung-lung", name: "東龍洲", lat: 22.256, lng: 114.285 },
+  { id: "tolo-channel", name: "赤門海峽", lat: 22.463, lng: 114.268 },
+  { id: "tai-po", name: "大埔", lat: 22.4508, lng: 114.1642 },
 ] as const;
 
 type InitialLocation = {
@@ -124,10 +124,9 @@ export function LocationInput({ initial }: { initial?: InitialLocation } = {}) {
   }
 
   return (
-    <div ref={field} className="fl-wide fl-location-field">
+    <div ref={field} className="fl-location-field">
       <label htmlFor={id}>地點</label>
       <div className="fl-location-control">
-        <MapPin size={16} aria-hidden="true" />
         <input
           ref={input}
           id={id}
@@ -135,7 +134,7 @@ export function LocationInput({ initial }: { initial?: InitialLocation } = {}) {
           required
           maxLength={160}
           value={value}
-          placeholder="輸入地點，例如 長沙灣"
+          placeholder="例如：西貢碼頭"
           autoComplete="off"
           role="combobox"
           aria-autocomplete="list"
@@ -205,36 +204,30 @@ export function LocationInput({ initial }: { initial?: InitialLocation } = {}) {
       <input type="hidden" name="longitude" value={selected?.longitude ?? ""} />
 
       {!open && (
-        <div className="fl-station-quickpicks" role="group" aria-label="香港水域快捷座標">
-          <span className="fl-quickpick-label">
-            <Compass size={11} aria-hidden="true" />
-            快捷水域
-          </span>
-          {QUICK_HK_STATIONS.map((station) => {
-            const isActive =
-              selected?.latitude === station.lat &&
-              selected?.longitude === station.lng;
+        <div className="fl-spot-chips" role="group" aria-label="常用釣點">
+          {COMMON_HK_SPOTS.map((spot) => {
+            const isActive = value === spot.name;
             return (
               <button
-                key={station.id}
+                key={spot.id}
                 type="button"
-                className={`fl-quickpick-chip${isActive ? " is-active" : ""}`}
+                className={`fl-spot-chip${isActive ? " is-active" : ""}`}
                 onClick={() =>
                   choose(
                     {
-                      id: `station-${station.id}`,
-                      name: station.name,
-                      englishName: station.channel,
-                      address: station.channel,
-                      district: "香港水域",
-                      latitude: station.lat,
-                      longitude: station.lng,
+                      id: spot.id,
+                      name: spot.name,
+                      englishName: "",
+                      address: "",
+                      district: "香港",
+                      latitude: spot.lat,
+                      longitude: spot.lng,
                     },
                     false,
                   )
                 }
               >
-                {station.name}
+                {spot.name}
               </button>
             );
           })}
