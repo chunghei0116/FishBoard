@@ -1,0 +1,2319 @@
+@import url("https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap");
+
+/* ==========================================================================
+   Fishboard × Pokémon HeartGold & SoulSilver (HGSS) Design System
+   Authentic NDS Gen 4 Tactile Pixel UI · HeartGold (Default) & SoulSilver
+   ========================================================================== */
+
+@font-face {
+  font-family: "Cubic 11";
+  src: url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@main/fonts/web/Cubic_11.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS — HeartGold (暖金心金, Default) & SoulSilver (魂銀深藍)
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* HGSS Core Palette */
+  --hgss-bg: #F4F0E0;
+  --hgss-bg-2: #E6E0C8;
+  --hgss-card: #FBF9F0;
+  --hgss-card-inner: #D6CEB2;
+  --hgss-ink: #262B34;
+  --hgss-ink-soft: #545E6E;
+
+  --hgss-gold: #E6A82E;
+  --hgss-gold-light: #FAD57A;
+  --hgss-gold-shadow: #B37414;
+
+  --hgss-silver: #5C7699;
+  --hgss-silver-light: #8FA8C8;
+  --hgss-silver-shadow: #3A4E6A;
+
+  --hgss-ocean: #3B8EA5;
+  --hgss-ocean-light: #7AC4D8;
+  --hgss-ocean-shadow: #226073;
+
+  --hgss-hp-green: #48C058;
+  --hgss-hp-green-shadow: #2D8A3A;
+  --hgss-hp-yellow: #F8C838;
+  --hgss-hp-yellow-shadow: #C49312;
+  --hgss-hp-red: #E84848;
+  --hgss-hp-red-shadow: #A82828;
+
+  /* Typography */
+  --hgss-font-pixel: "Cubic 11", "DotGothic16", "PingFang HK", "Noto Sans TC", sans-serif;
+  --hgss-font-num: "Press Start 2P", "Silkscreen", var(--font-geist-mono), ui-monospace, monospace;
+  --hgss-font-body: var(--font-geist-sans, "PingFang HK"), "PingFang HK", "Noto Sans TC", sans-serif;
+
+  /* Map existing FishLog tokens to HeartGold */
+  --fl-bg: var(--hgss-bg);
+  --fl-surface: var(--hgss-card);
+  --fl-surface-2: var(--hgss-bg-2);
+  --fl-text: var(--hgss-ink);
+  --fl-muted: var(--hgss-ink-soft);
+  --fl-border: rgba(38, 43, 52, 0.28);
+  --fl-border-strong: var(--hgss-ink);
+  --fl-border-glow: var(--hgss-gold);
+  --fl-blue: var(--hgss-ocean);
+  --fl-cyan: var(--hgss-ocean);
+  --fl-emerald: var(--hgss-hp-green);
+  --fl-accent: var(--hgss-gold);
+  --fl-accent-hover: var(--hgss-gold-shadow);
+  --fl-soft: rgba(230, 168, 46, 0.16);
+  --fl-glow: rgba(230, 168, 46, 0.25);
+  --fl-stream-grad: linear-gradient(90deg, var(--hgss-gold), var(--hgss-ocean));
+  --fl-danger: var(--hgss-hp-red);
+  --fl-glass: rgba(251, 249, 240, 0.96);
+  --fl-glass-hover: rgba(230, 168, 46, 0.14);
+  --fl-glass-active: rgba(230, 168, 46, 0.24);
+  --fl-shadow: 38, 43, 52;
+  --fl-sans: var(--hgss-font-body);
+  --fl-mono: var(--hgss-font-num);
+
+  --fl-radius-outer: 6px;
+  --fl-radius-well: 4px;
+  --fl-radius-control: 4px;
+  --fl-radius-chip: 3px;
+
+  --hgss-topbar-bg: #5C7699;
+  --hgss-topbar-bg-2: #486082;
+  --hgss-topbar-ink: #FFFDF7;
+  --hgss-grid-dot: rgba(92, 118, 153, 0.14);
+  --hgss-grid-wave: rgba(59, 142, 165, 0.08);
+  --hgss-card-shadow: rgba(38, 43, 52, 0.22);
+}
+
+/* SoulSilver Theme (魂銀夜藍模式) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --hgss-bg: #1B2638;
+  --hgss-bg-2: #24334A;
+  --hgss-card: #223047;
+  --hgss-card-inner: #496082;
+  --hgss-ink: #EEF3FA;
+  --hgss-ink-soft: #A7BBD4;
+
+  --hgss-gold: #F0B642;
+  --hgss-gold-light: #FFE08A;
+  --hgss-gold-shadow: #A87012;
+
+  --hgss-silver: #7D9AC2;
+  --hgss-silver-light: #B4CBE8;
+  --hgss-silver-shadow: #3E5475;
+
+  --hgss-ocean: #4EB4CE;
+  --hgss-ocean-light: #8EDCF0;
+  --hgss-ocean-shadow: #21667B;
+
+  --fl-bg: var(--hgss-bg);
+  --fl-surface: var(--hgss-card);
+  --fl-surface-2: var(--hgss-bg-2);
+  --fl-text: var(--hgss-ink);
+  --fl-muted: var(--hgss-ink-soft);
+  --fl-border: rgba(180, 203, 232, 0.28);
+  --fl-border-strong: #8FA8C8;
+  --fl-border-glow: var(--hgss-silver-light);
+  --fl-blue: var(--hgss-ocean);
+  --fl-cyan: var(--hgss-ocean);
+  --fl-emerald: var(--hgss-hp-green);
+  --fl-accent: var(--hgss-silver-light);
+  --fl-accent-hover: var(--hgss-silver);
+  --fl-soft: rgba(143, 168, 200, 0.18);
+  --fl-glow: rgba(78, 180, 206, 0.24);
+  --fl-stream-grad: linear-gradient(90deg, var(--hgss-silver-light), var(--hgss-ocean));
+  --fl-danger: #F06464;
+  --fl-glass: rgba(34, 48, 71, 0.96);
+  --fl-glass-hover: rgba(143, 168, 200, 0.16);
+  --fl-glass-active: rgba(143, 168, 200, 0.24);
+  --fl-shadow: 10, 16, 26;
+
+  --hgss-topbar-bg: #131D2E;
+  --hgss-topbar-bg-2: #0D1522;
+  --hgss-topbar-ink: #EEF3FA;
+  --hgss-grid-dot: rgba(143, 168, 200, 0.12);
+  --hgss-grid-wave: rgba(78, 180, 206, 0.08);
+  --hgss-card-shadow: rgba(6, 10, 18, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   2. GLOBAL RETRO CANVAS & PIXEL MICRO-ANIMATIONS
+   -------------------------------------------------------------------------- */
+body {
+  background-color: var(--hgss-bg) !important;
+  background-image:
+    radial-gradient(var(--hgss-grid-dot) 1.25px, transparent 1.25px),
+    linear-gradient(135deg, transparent 48%, var(--hgss-grid-wave) 49%, var(--hgss-grid-wave) 51%, transparent 52%) !important;
+  background-size: 12px 12px, 36px 36px !important;
+  background-attachment: fixed !important;
+  color: var(--hgss-ink);
+  font-family: var(--hgss-font-body);
+}
+
+img.fl-pixel,
+.fl-sprite,
+.hgss-pixel-art,
+.pg-tile-svg,
+.pg-sun-svg,
+.pg-wave-svg {
+  image-rendering: pixelated;
+}
+
+@keyframes hgss-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.2; }
+}
+
+@keyframes hgss-caret-bob {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes hgss-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hgss-cursor {
+  display: inline-block;
+  font-family: var(--hgss-font-pixel);
+  color: var(--hgss-hp-red);
+  font-size: 11px;
+  line-height: 1;
+  animation: hgss-blink 0.8s steps(2, start) infinite;
+}
+
+.hgss-caret {
+  display: inline-block;
+  color: var(--hgss-hp-red);
+  font-size: 11px;
+  line-height: 1;
+  animation: hgss-caret-bob 0.7s steps(2, start) infinite;
+  user-select: none;
+}
+
+.hgss-caret.is-blue {
+  color: var(--hgss-ocean);
+}
+
+/* --------------------------------------------------------------------------
+   3. REUSABLE HGSS BASE COMPONENTS
+      - RetroCard (.hgss-card)
+      - HgssButton (.hgss-btn)
+      - TypeBadge (.hgss-badge)
+      - HpProgressBar (.hgss-hp-bar)
+   -------------------------------------------------------------------------- */
+
+/* Classic NDS Double-Layered Dialogue Box */
+.hgss-card {
+  position: relative;
+  background: var(--hgss-card);
+  color: var(--hgss-ink);
+  border: 3px solid var(--hgss-ink);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-card-inner),
+    inset 0 0 0 4px var(--hgss-card),
+    0 4px 0 var(--hgss-card-shadow);
+  padding: 16px 18px;
+}
+
+:root[data-theme="dark"] .hgss-card {
+  border-color: var(--hgss-silver-light);
+}
+
+.hgss-card.is-gold {
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-gold),
+    inset 0 0 0 4px var(--hgss-card),
+    0 4px 0 var(--hgss-card-shadow);
+}
+
+.hgss-card.is-silver {
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-silver-light),
+    inset 0 0 0 4px var(--hgss-card),
+    0 4px 0 var(--hgss-card-shadow);
+}
+
+.hgss-card.is-ocean {
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-ocean),
+    inset 0 0 0 4px var(--hgss-card),
+    0 4px 0 var(--hgss-card-shadow);
+}
+
+.hgss-card-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -16px -18px 14px;
+  padding: 9px 14px;
+  background: var(--hgss-silver);
+  color: #FFFDF7;
+  border-bottom: 3px solid var(--hgss-ink);
+  font-family: var(--hgss-font-pixel);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+:root[data-theme="dark"] .hgss-card-titlebar {
+  background: #142033;
+  border-bottom-color: var(--hgss-silver-light);
+}
+
+.hgss-card-titlebar.is-gold {
+  background: linear-gradient(180deg, #EFA82E 0%, #D99218 100%);
+  color: #262B34;
+}
+
+.hgss-card-caret {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+}
+
+/* Tactile NDS Touch Buttons */
+.hgss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 2.5px solid var(--hgss-ink);
+  border-radius: 6px;
+  font-family: var(--hgss-font-pixel);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.08s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.08s cubic-bezier(0.32, 0.72, 0, 1), filter 0.12s;
+}
+
+:root[data-theme="dark"] .hgss-btn {
+  border-color: #0E1622;
+}
+
+.hgss-btn-gold {
+  background: linear-gradient(180deg, #F4BD49 0%, var(--hgss-gold) 100%);
+  color: #262B34 !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 252, 232, 0.72),
+    inset 0 -2px 0 rgba(179, 116, 20, 0.32),
+    0 4px 0 var(--hgss-gold-shadow);
+}
+
+.hgss-btn-silver {
+  background: linear-gradient(180deg, #748FB3 0%, var(--hgss-silver) 100%);
+  color: #FFFDF7 !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(38, 43, 52, 0.25),
+    0 4px 0 var(--hgss-silver-shadow);
+}
+
+.hgss-btn-ocean {
+  background: linear-gradient(180deg, #52ABC4 0%, var(--hgss-ocean) 100%);
+  color: #FFFDF7 !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -2px 0 rgba(20, 66, 82, 0.28),
+    0 4px 0 var(--hgss-ocean-shadow);
+}
+
+.hgss-btn-parchment {
+  background: linear-gradient(180deg, #FFFDF7 0%, var(--hgss-bg-2) 100%);
+  color: var(--hgss-ink) !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    0 4px 0 #ABA287;
+}
+
+:root[data-theme="dark"] .hgss-btn-parchment {
+  background: linear-gradient(180deg, #324663 0%, #24334A 100%);
+  color: var(--hgss-ink) !important;
+  border-color: var(--hgss-silver-light);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    0 4px 0 #101A29;
+}
+
+.hgss-btn-danger {
+  background: linear-gradient(180deg, #F06262 0%, var(--hgss-hp-red) 100%);
+  color: #FFFDF7 !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 210, 210, 0.45),
+    0 4px 0 var(--hgss-hp-red-shadow);
+}
+
+.hgss-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.hgss-btn:active:not(:disabled) {
+  transform: translateY(2px) !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    0 2px 0 var(--hgss-ink) !important;
+}
+
+.hgss-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.hgss-btn-sm {
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+/* Type / Habitat Badges (Pokémon Element Pill Style) */
+.hgss-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 2px solid var(--hgss-ink);
+  border-radius: 4px;
+  font-family: var(--hgss-font-pixel);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.35);
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .hgss-badge {
+  border-color: #0E1622;
+}
+
+.hgss-badge-water {
+  background: var(--hgss-ocean);
+  color: #FFFFFF;
+}
+
+.hgss-badge-reef {
+  background: #8B6F47;
+  color: #FFFDF7;
+}
+
+.hgss-badge-night {
+  background: #3F4E7A;
+  color: #F2F6FF;
+}
+
+.hgss-badge-morning {
+  background: #E6A82E;
+  color: #262B34;
+}
+
+.hgss-badge-gold {
+  background: var(--hgss-gold);
+  color: #262B34;
+}
+
+.hgss-badge-silver {
+  background: var(--hgss-silver);
+  color: #FFFFFF;
+}
+
+.hgss-badge-grass {
+  background: var(--hgss-hp-green);
+  color: #FFFFFF;
+}
+
+.hgss-badge-danger {
+  background: var(--hgss-hp-red);
+  color: #FFFFFF;
+}
+
+/* HP / EXP / Tide Progress Bar */
+.hgss-hp-wrap {
+  display: grid;
+  gap: 5px;
+}
+
+.hgss-hp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--hgss-font-pixel);
+  font-size: 12px;
+  color: var(--hgss-ink);
+}
+
+.hgss-hp-head strong {
+  font-family: var(--hgss-font-num);
+  font-size: 10px;
+}
+
+.hgss-hp-shell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 5px;
+  border: 2.5px solid var(--hgss-ink);
+  border-radius: 5px;
+  background: #262B34;
+}
+
+:root[data-theme="dark"] .hgss-hp-shell {
+  border-color: var(--hgss-silver-light);
+  background: #101826;
+}
+
+.hgss-hp-tag {
+  font-family: var(--hgss-font-num);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--hgss-gold-light);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.hgss-hp-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 2px;
+  background: #3D4654;
+  overflow: hidden;
+  border: 1px solid #161B22;
+}
+
+.hgss-hp-fill {
+  height: 100%;
+  transition: width 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  border-top: 2px solid rgba(255, 255, 255, 0.42);
+}
+
+.hgss-hp-fill.is-green {
+  background: var(--hgss-hp-green);
+}
+
+.hgss-hp-fill.is-yellow {
+  background: var(--hgss-hp-yellow);
+}
+
+.hgss-hp-fill.is-red {
+  background: var(--hgss-hp-red);
+}
+
+.hgss-hp-fill.is-ocean {
+  background: var(--hgss-ocean);
+}
+
+.hgss-hp-fill.is-gold {
+  background: var(--hgss-gold);
+}
+
+/* --------------------------------------------------------------------------
+   4. TOP BAR, SIDEBAR DRAWER & MOBILE DOCK (NDS Pokégear Shell)
+   -------------------------------------------------------------------------- */
+.fl-topbar {
+  height: 60px;
+  background: linear-gradient(180deg, var(--hgss-topbar-bg) 0%, var(--hgss-topbar-bg-2) 100%) !important;
+  border-bottom: 3px solid var(--hgss-ink) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), 0 3px 0 rgba(38, 43, 52, 0.16);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--hgss-topbar-ink);
+}
+
+:root[data-theme="dark"] .fl-topbar {
+  border-bottom-color: var(--hgss-silver-light) !important;
+}
+
+.fl-brand {
+  color: var(--hgss-topbar-ink) !important;
+}
+
+.fl-brand-mark {
+  width: 34px;
+  height: 34px;
+  border: 2.5px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #F6C354 0%, var(--hgss-gold) 100%) !important;
+  color: #262B34 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 2px 0 var(--hgss-gold-shadow) !important;
+}
+
+.fl-brand b {
+  font-family: var(--hgss-font-num) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.04em !important;
+  color: #FFFDF7;
+  text-shadow: 0 2px 0 rgba(20, 26, 36, 0.6);
+}
+
+.fl-brand small {
+  font-family: var(--hgss-font-pixel) !important;
+  font-size: 11px !important;
+  color: #D8E4F2 !important;
+  letter-spacing: 0.06em !important;
+}
+
+.fl-desktop-nav {
+  border-left: 2px solid rgba(255, 255, 255, 0.22) !important;
+  gap: 6px !important;
+}
+
+.fl-top-nav-link {
+  height: 38px !important;
+  padding: 0 11px !important;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  font-family: var(--hgss-font-pixel);
+  font-size: 14px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: #E2ECF7 !important;
+  transition: background 0.12s, border-color 0.12s, color 0.12s !important;
+}
+
+.fl-top-nav-link::before {
+  content: "▶";
+  font-size: 10px;
+  color: var(--hgss-gold-light);
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 0.1s, transform 0.1s;
+}
+
+.fl-top-nav-link:hover::before,
+.fl-top-nav-link.is-active::before {
+  opacity: 1;
+  transform: translateX(0);
+  animation: hgss-blink 0.9s steps(2, start) infinite;
+}
+
+.fl-top-nav-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF !important;
+}
+
+.fl-top-nav-link.is-active {
+  background: var(--hgss-card) !important;
+  color: var(--hgss-ink) !important;
+  border-color: var(--hgss-ink) !important;
+  box-shadow: inset 0 2px 0 var(--hgss-gold), 0 2px 0 rgba(20, 26, 36, 0.45);
+}
+
+.fl-top-nav-link.is-active::after {
+  display: none !important;
+}
+
+.fl-top-nav-link small {
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+  border: 1.5px solid var(--hgss-ink) !important;
+  border-radius: 3px !important;
+  font-family: var(--hgss-font-num) !important;
+  font-size: 9px !important;
+  padding: 2px 5px !important;
+}
+
+.fl-burger-btn,
+.fl-theme-toggle {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  background: var(--hgss-card) !important;
+  color: var(--hgss-ink) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 2px 0 rgba(20, 26, 36, 0.45);
+}
+
+.fl-theme-toggle {
+  width: auto !important;
+  min-width: 36px;
+  padding: 0 10px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--hgss-font-pixel);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fl-theme-toggle:hover,
+.fl-burger-btn:hover {
+  background: var(--hgss-gold-light) !important;
+  color: #262B34 !important;
+}
+
+.fl-primary,
+.fl-add-catch {
+  border: 2.5px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #F4BD49 0%, var(--hgss-gold) 100%) !important;
+  color: #262B34 !important;
+  font-family: var(--hgss-font-pixel) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 252, 232, 0.7), 0 3px 0 var(--hgss-gold-shadow) !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease !important;
+}
+
+.fl-primary:hover:not(:disabled),
+.fl-add-catch:hover:not(:disabled) {
+  opacity: 1 !important;
+  filter: brightness(1.04);
+  box-shadow: inset 0 2px 0 rgba(255, 252, 232, 0.8), 0 3px 0 var(--hgss-gold-shadow) !important;
+}
+
+.fl-primary:active:not(:disabled),
+.fl-add-catch:active:not(:disabled) {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 var(--hgss-gold-shadow) !important;
+}
+
+.fl-secondary {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  background: var(--hgss-card) !important;
+  color: var(--hgss-ink) !important;
+  font-family: var(--hgss-font-pixel) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 3px 0 var(--hgss-card-shadow) !important;
+}
+
+.fl-secondary:hover:not(:disabled) {
+  background: var(--hgss-bg-2) !important;
+}
+
+/* Sidebar Drawer — NDS Start Menu */
+.fl-sidebar.fl-drawer {
+  background: var(--hgss-card) !important;
+  border-right: 3px solid var(--hgss-ink) !important;
+  box-shadow: inset -3px 0 0 var(--hgss-card-inner), 6px 0 0 rgba(38, 43, 52, 0.25);
+}
+
+.fl-drawer-head {
+  background: var(--hgss-topbar-bg);
+  margin: -18px -16px 16px;
+  padding: 14px 16px;
+  border-bottom: 3px solid var(--hgss-ink) !important;
+}
+
+.fl-drawer-close {
+  border: 2px solid var(--hgss-ink) !important;
+  background: var(--hgss-card) !important;
+  color: var(--hgss-ink) !important;
+}
+
+.fl-sidebar-label {
+  font-family: var(--hgss-font-num) !important;
+  font-size: 9px !important;
+  color: var(--hgss-silver) !important;
+}
+
+.fl-sidebar .fl-nav-link {
+  border: 2px solid transparent;
+  font-family: var(--hgss-font-pixel);
+  font-size: 15px !important;
+  color: var(--hgss-ink) !important;
+}
+
+.fl-sidebar .fl-nav-link::before {
+  content: "▶";
+  font-size: 10px;
+  color: var(--hgss-hp-red);
+  opacity: 0;
+  margin-right: -4px;
+}
+
+.fl-sidebar .fl-nav-link:hover::before,
+.fl-sidebar .fl-nav-link.is-active::before {
+  opacity: 1;
+  animation: hgss-blink 0.8s steps(2, start) infinite;
+}
+
+.fl-sidebar .fl-nav-link.is-active {
+  background: var(--hgss-bg-2) !important;
+  border-color: var(--hgss-ink) !important;
+  color: var(--hgss-ink) !important;
+  box-shadow: inset 3px 0 0 var(--hgss-gold);
+}
+
+.fl-sidebar-note {
+  margin-top: auto;
+  padding: 12px !important;
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 5px;
+  background: var(--hgss-bg-2);
+}
+
+/* Mobile Bottom Pokégear Touch Dock */
+@media (max-width: 820px) {
+  .fl-mobile-dock {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    z-index: 45;
+    pointer-events: none;
+  }
+
+  .fl-mobile-add {
+    pointer-events: auto;
+    width: 50px;
+    height: 50px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--hgss-ink) !important;
+    border-radius: 8px !important;
+    background: linear-gradient(180deg, #F6C354 0%, var(--hgss-gold) 100%) !important;
+    color: #262B34 !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 4px 0 var(--hgss-gold-shadow) !important;
+  }
+
+  .fl-mobile-nav {
+    pointer-events: auto;
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    padding: 5px;
+    border: 3px solid var(--hgss-ink) !important;
+    border-radius: 8px !important;
+    background: var(--hgss-card) !important;
+    box-shadow: inset 0 0 0 2px var(--hgss-card-inner), 0 4px 0 var(--hgss-card-shadow) !important;
+    backdrop-filter: none !important;
+  }
+
+  .fl-mobile-nav .fl-nav-link {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 2px;
+    border-radius: 4px;
+    font-family: var(--hgss-font-pixel);
+    font-size: 10px !important;
+    color: var(--hgss-ink-soft) !important;
+  }
+
+  .fl-mobile-nav .fl-nav-link.is-active {
+    background: var(--hgss-gold) !important;
+    color: #262B34 !important;
+    border: 1.5px solid var(--hgss-ink);
+  }
+
+  .fl-nav-indicator {
+    display: none !important;
+  }
+
+  .fl-main-content {
+    padding: 20px 14px 104px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. TRAINER CARD (釣手名片) & JOHTO MENU
+   -------------------------------------------------------------------------- */
+.hgss-trainer-card {
+  position: relative;
+  border: 3px solid var(--hgss-ink);
+  border-radius: 8px;
+  background: var(--hgss-card);
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-gold),
+    inset 0 0 0 4px var(--hgss-card),
+    0 5px 0 var(--hgss-card-shadow);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+:root[data-theme="dark"] .hgss-trainer-card {
+  border-color: var(--hgss-silver-light);
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-silver-light),
+    inset 0 0 0 4px var(--hgss-card),
+    0 5px 0 var(--hgss-card-shadow);
+}
+
+.hgss-trainer-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, var(--hgss-gold) 0%, #F2C45A 65%, var(--hgss-gold) 100%);
+  border-bottom: 3px solid var(--hgss-ink);
+  color: #262B34;
+}
+
+:root[data-theme="dark"] .hgss-trainer-banner {
+  background: linear-gradient(90deg, #3C5375 0%, #5C7699 65%, #3C5375 100%);
+  border-bottom-color: var(--hgss-silver-light);
+  color: #FFFDF7;
+}
+
+.hgss-trainer-banner-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--hgss-font-pixel);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.hgss-trainer-lv {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 2px solid var(--hgss-ink);
+  border-radius: 4px;
+  background: #262B34;
+  color: var(--hgss-gold-light);
+  font-family: var(--hgss-font-num);
+  font-size: 10px;
+}
+
+.hgss-trainer-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 18px;
+  align-items: center;
+}
+
+.hgss-trainer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.hgss-trainer-stat {
+  padding: 10px 12px;
+  border: 2px solid var(--hgss-ink);
+  border-radius: 5px;
+  background: var(--hgss-bg);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+
+:root[data-theme="dark"] .hgss-trainer-stat {
+  border-color: var(--hgss-silver);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
+}
+
+.hgss-trainer-stat span {
+  display: block;
+  font-family: var(--hgss-font-pixel);
+  font-size: 11px;
+  color: var(--hgss-ink-soft);
+  margin-bottom: 4px;
+}
+
+.hgss-trainer-stat strong {
+  display: block;
+  font-family: var(--hgss-font-num);
+  font-size: 14px;
+  color: var(--hgss-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hgss-trainer-stat strong.is-zh {
+  font-family: var(--hgss-font-pixel);
+  font-size: 15px;
+}
+
+.hgss-johto-dock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.hgss-johto-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 13px;
+  border: 2.5px solid var(--hgss-ink);
+  border-radius: 6px;
+  font-family: var(--hgss-font-pixel);
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFDF7 !important;
+  text-shadow: 0 1.5px 0 rgba(20, 26, 36, 0.55);
+  transition: transform 0.08s ease;
+}
+
+.hgss-johto-tile:active {
+  transform: translateY(2px);
+}
+
+.hgss-johto-tile.is-gold {
+  background: linear-gradient(180deg, #F0B43E 0%, #D4901B 100%);
+  box-shadow: inset 0 2px 0 #FCE09B, 0 4px 0 #8F5B0B;
+}
+
+.hgss-johto-tile.is-ocean {
+  background: linear-gradient(180deg, #4CA3BD 0%, #317A91 100%);
+  box-shadow: inset 0 2px 0 #95D7EA, 0 4px 0 #1B4E5E;
+}
+
+.hgss-johto-tile.is-green {
+  background: linear-gradient(180deg, #56BD66 0%, #3A9949 100%);
+  box-shadow: inset 0 2px 0 #9CE8A7, 0 4px 0 #23632D;
+}
+
+.hgss-johto-tile.is-silver {
+  background: linear-gradient(180deg, #6E88AC 0%, #4E678A 100%);
+  box-shadow: inset 0 2px 0 #A8C0E0, 0 4px 0 #2E3F57;
+}
+
+/* --------------------------------------------------------------------------
+   6. HOMEPAGE — DESKTOP JOHTO WATERS MAP + MOBILE POKÉGEAR TRAINER HOME
+   -------------------------------------------------------------------------- */
+.hk-dashboard {
+  background: var(--hgss-bg) !important;
+}
+
+.hk-map-topleft {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 320px;
+}
+
+.hgss-map-trainer-hud {
+  padding: 12px 14px;
+  border: 3px solid var(--hgss-ink);
+  border-radius: 6px;
+  background: var(--hgss-card);
+  box-shadow: inset 0 0 0 2px var(--hgss-gold), 0 4px 0 var(--hgss-card-shadow);
+  display: grid;
+  gap: 8px;
+}
+
+:root[data-theme="dark"] .hgss-map-trainer-hud {
+  border-color: var(--hgss-silver-light);
+  box-shadow: inset 0 0 0 2px var(--hgss-silver-light), 0 4px 0 var(--hgss-card-shadow);
+}
+
+.hgss-map-trainer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hgss-map-trainer-head b {
+  font-family: var(--hgss-font-pixel);
+  font-size: 14px;
+  color: var(--hgss-ink);
+}
+
+.hgss-map-trainer-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hgss-map-trainer-metrics > div {
+  padding: 5px 6px;
+  border: 1.5px solid var(--hgss-border-strong);
+  border-radius: 4px;
+  background: var(--hgss-bg);
+}
+
+.hgss-map-trainer-metrics span {
+  display: block;
+  font-family: var(--hgss-font-pixel);
+  font-size: 10px;
+  color: var(--hgss-ink-soft);
+}
+
+.hgss-map-trainer-metrics strong {
+  display: block;
+  font-family: var(--hgss-font-num);
+  font-size: 11px;
+  color: var(--hgss-ink);
+  margin-top: 2px;
+}
+
+.hgss-map-quickmenu {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.hgss-map-quickmenu a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 3px;
+  border: 2px solid var(--hgss-ink);
+  border-radius: 4px;
+  background: var(--hgss-bg-2);
+  color: var(--hgss-ink);
+  font-family: var(--hgss-font-pixel);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--hgss-card-shadow);
+}
+
+.hgss-map-quickmenu a:hover {
+  background: var(--hgss-gold-light);
+  color: #262B34;
+}
+
+/* Desktop Weather Corner — HGSS Dialogue Box */
+.hk-weather-corner {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-card) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-card-inner),
+    0 5px 0 var(--hgss-card-shadow) !important;
+  width: 308px !important;
+}
+
+:root[data-theme="dark"] .hk-weather-corner {
+  border-color: var(--hgss-silver-light) !important;
+}
+
+.hk-corner-temp strong {
+  font-family: var(--hgss-font-num) !important;
+  font-size: 20px !important;
+  color: var(--hgss-ink) !important;
+}
+
+.hk-corner-temp b {
+  font-family: var(--hgss-font-pixel);
+  font-size: 15px !important;
+}
+
+.hk-temp-pin {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  background: var(--hgss-card) !important;
+  color: var(--hgss-ink) !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 2px 0 rgba(38, 43, 52, 0.35);
+  font-family: var(--hgss-font-pixel) !important;
+}
+
+.hk-temp-pin[aria-pressed="true"] {
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+  box-shadow: 0 0 0 2px #FFFDF7, 0 3px 0 var(--hgss-gold-shadow) !important;
+}
+
+.hk-temp-pin small {
+  font-family: var(--hgss-font-num) !important;
+  font-size: 9px !important;
+  color: var(--hgss-ocean) !important;
+}
+
+.hk-temp-pin[aria-pressed="true"] small {
+  color: #262B34 !important;
+}
+
+.hk-catch-dot {
+  width: 28px !important;
+  height: 28px !important;
+  border: 2.5px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+  font-family: var(--hgss-font-num) !important;
+  font-size: 9px !important;
+  box-shadow: inset 0 2px 0 #FFF3C4, 0 2px 0 var(--hgss-gold-shadow);
+}
+
+.hk-corner-stations button {
+  border: 2px solid var(--hgss-border-strong) !important;
+  border-radius: 4px !important;
+  background: var(--hgss-bg) !important;
+  font-family: var(--hgss-font-pixel);
+}
+
+.hk-corner-stations button.is-active {
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+  border-color: var(--hgss-ink) !important;
+}
+
+.hk-quick-log-btn {
+  border: 2.5px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  background: linear-gradient(180deg, #F4BD49 0%, var(--hgss-gold) 100%) !important;
+  color: #262B34 !important;
+  font-family: var(--hgss-font-pixel) !important;
+  font-size: 13px !important;
+  min-height: 38px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 3px 0 var(--hgss-gold-shadow) !important;
+}
+
+/* Mobile Pokégear Trainer Card + HeartGold Warm Parchment Screen */
+.hk-dashboard.is-mobile-home {
+  background: var(--hgss-topbar-bg) !important;
+}
+
+.pg-device {
+  background: var(--hgss-bg) !important;
+  color: var(--hgss-ink) !important;
+}
+
+.pg-top-strip {
+  background: var(--hgss-topbar-bg-2) !important;
+  border-bottom: 2px solid var(--hgss-ink) !important;
+}
+
+.pg-weather-trigger b {
+  font-family: var(--hgss-font-num) !important;
+  font-size: 10px !important;
+  vertical-align: baseline;
+}
+
+.pg-top-strip .fl-theme-toggle {
+  height: 26px !important;
+  min-width: 28px !important;
+  padding: 0 6px !important;
+  font-size: 10px !important;
+  box-shadow: 0 2px 0 rgba(10, 16, 26, 0.5) !important;
+}
+
+.pg-top-strip .fl-theme-toggle span {
+  display: none;
+}
+
+.pg-title-bar {
+  background: linear-gradient(180deg, var(--hgss-topbar-bg) 0%, var(--hgss-topbar-bg-2) 100%) !important;
+  border-bottom: 3px solid var(--hgss-ink) !important;
+}
+
+.pg-logo {
+  font-family: var(--hgss-font-num) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.06em !important;
+  color: var(--hgss-gold-light);
+}
+
+.pg-clock {
+  font-family: var(--hgss-font-num) !important;
+  font-size: 11px !important;
+}
+
+.pg-screen {
+  background:
+    radial-gradient(var(--hgss-grid-dot) 1.25px, transparent 1.25px),
+    var(--hgss-bg) !important;
+  background-size: 10px 10px !important;
+  overflow-y: auto;
+  gap: 11px !important;
+}
+
+/* Mobile Trainer Card Mini Panel */
+.pg-trainer-mini {
+  padding: 10px 12px;
+  border: 2.5px solid var(--hgss-ink);
+  border-radius: 6px;
+  background: var(--hgss-card);
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-gold),
+    0 3px 0 var(--hgss-card-shadow);
+  display: grid;
+  gap: 8px;
+}
+
+.pg-trainer-mini-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pg-trainer-mini-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--hgss-font-pixel);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--hgss-ink);
+  min-width: 0;
+}
+
+.pg-trainer-mini-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pg-trainer-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pg-trainer-mini-stats > div {
+  padding: 4px 6px;
+  border: 1.5px solid var(--hgss-border-strong);
+  border-radius: 4px;
+  background: var(--hgss-bg);
+}
+
+.pg-trainer-mini-stats small {
+  display: block;
+  font-family: var(--hgss-font-pixel);
+  font-size: 10px;
+  color: var(--hgss-ink-soft);
+}
+
+.pg-trainer-mini-stats strong {
+  display: block;
+  font-family: var(--hgss-font-num);
+  font-size: 10px;
+  color: var(--hgss-ink);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pg-trainer-mini-stats strong.is-zh {
+  font-family: var(--hgss-font-pixel);
+  font-size: 12px;
+}
+
+.pg-tile-grid {
+  grid-template-rows: repeat(2, minmax(112px, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.pg-tile {
+  border: 2.5px solid var(--hgss-ink) !important;
+  gap: 6px !important;
+  padding: 10px 8px !important;
+}
+
+.pg-tile-svg {
+  width: 60px !important;
+  height: 60px !important;
+}
+
+.pg-tile b {
+  font-family: var(--hgss-font-pixel);
+  font-size: 16px !important;
+}
+
+.pg-bag-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 2.5px solid var(--hgss-ink);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #748FB3 0%, var(--hgss-silver) 100%);
+  color: #FFFDF7 !important;
+  font-family: var(--hgss-font-pixel);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 3px 0 var(--hgss-silver-shadow);
+}
+
+.pg-bag-bar:active {
+  transform: translateY(2px);
+}
+
+.pg-tide-box {
+  position: relative;
+  border: 3px solid var(--hgss-ink) !important;
+  background: var(--hgss-card) !important;
+  color: var(--hgss-ink) !important;
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-card-inner),
+    0 4px 0 var(--hgss-card-shadow) !important;
+}
+
+.pg-tide-head strong {
+  font-family: var(--hgss-font-pixel);
+  color: var(--hgss-ink) !important;
+}
+
+.pg-tide-foot {
+  color: var(--hgss-ink-soft) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. JOURNAL (/journal), AQUARIUM & CATCH LOG TABLE
+   -------------------------------------------------------------------------- */
+.fl-eyebrow {
+  display: inline-block;
+  padding: 2px 8px;
+  margin-bottom: 6px;
+  border: 2px solid var(--hgss-ink);
+  border-radius: 4px;
+  background: var(--hgss-silver);
+  color: #FFFDF7 !important;
+  font-family: var(--hgss-font-num) !important;
+  font-size: 9px !important;
+  letter-spacing: 0.06em !important;
+}
+
+.fl-page-heading h1,
+.fl-page-heading h2,
+.fh-section-heading h2,
+.fl-section-header h2,
+.fl-home .fh-hero h1 {
+  font-family: var(--hgss-font-pixel) !important;
+  letter-spacing: 0.03em !important;
+  color: var(--hgss-ink) !important;
+}
+
+.fl-heading-count {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 2px solid var(--hgss-ink);
+  border-radius: 4px;
+  background: var(--hgss-gold);
+  color: #262B34 !important;
+  font-family: var(--hgss-font-num) !important;
+  font-size: 12px !important;
+  vertical-align: middle;
+}
+
+.fh-hero-compact {
+  padding: 18px !important;
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 8px;
+  background: var(--hgss-card);
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-gold),
+    inset 0 0 0 4px var(--hgss-card),
+    0 5px 0 var(--hgss-card-shadow);
+  margin-bottom: 28px !important;
+}
+
+.fh-tank-panel {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 8px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-ocean), 0 4px 0 var(--hgss-card-shadow) !important;
+}
+
+.fl-home .fl-aquarium {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #62BED6 0%, #3B8EA5 55%, #246175 100%) !important;
+}
+
+:root[data-theme="dark"] .fl-home .fl-aquarium {
+  background: linear-gradient(180deg, #255770 0%, #16384C 60%, #0D2230 100%) !important;
+}
+
+.fh-summary {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 8px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-card-inner), 0 4px 0 var(--hgss-card-shadow) !important;
+}
+
+.fl-home .fh-summary-blue {
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-gold), 0 4px 0 var(--hgss-card-shadow) !important;
+}
+
+.fh-summary > strong {
+  font-family: var(--hgss-font-num) !important;
+  font-size: clamp(22px, 2.6vw, 30px) !important;
+  color: var(--hgss-ink) !important;
+}
+
+.fh-species-strip {
+  border: 2.5px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: 0 3px 0 var(--hgss-card-shadow);
+}
+
+.fh-species-pill {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 4px !important;
+  background: var(--hgss-bg) !important;
+  font-family: var(--hgss-font-pixel);
+}
+
+.fh-species-pill:hover {
+  background: var(--hgss-gold-light) !important;
+  color: #262B34 !important;
+}
+
+/* Filter Bar & Inputs */
+.fl-filter-bar {
+  padding: 14px !important;
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-card-inner), 0 4px 0 var(--hgss-card-shadow);
+  margin-bottom: 14px;
+}
+
+.fl-search,
+.fl-filter-field select,
+.fl-form input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
+.fl-form select,
+.fl-form textarea {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 4px !important;
+  background: var(--hgss-bg) !important;
+  color: var(--hgss-ink) !important;
+  box-shadow: inset 0 2px 0 rgba(38, 43, 52, 0.08);
+}
+
+.fl-sort-chip {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 4px !important;
+  background: var(--hgss-card) !important;
+  color: var(--hgss-ink) !important;
+  font-family: var(--hgss-font-pixel);
+  font-size: 12px !important;
+  box-shadow: 0 2px 0 var(--hgss-card-shadow);
+}
+
+.fl-sort-chip.is-active {
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+}
+
+.fl-view-switch {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  background: var(--hgss-bg-2) !important;
+}
+
+.fl-view-switch button {
+  font-family: var(--hgss-font-pixel);
+}
+
+.fl-view-switch button[aria-pressed="true"] {
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+  border: 1.5px solid var(--hgss-ink);
+}
+
+.fl-clear-filter {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 4px !important;
+  background: var(--hgss-bg-2) !important;
+  color: var(--hgss-ink) !important;
+  font-family: var(--hgss-font-pixel);
+}
+
+/* Catch List Table */
+.fl-catch-list-table,
+.fl-catch-list-compact {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-card-inner), 0 4px 0 var(--hgss-card-shadow);
+  overflow: hidden;
+}
+
+.fl-table-head {
+  background: var(--hgss-silver) !important;
+  color: #FFFDF7 !important;
+  border-bottom: 3px solid var(--hgss-ink) !important;
+  font-family: var(--hgss-font-pixel) !important;
+  font-size: 12px !important;
+}
+
+.fl-catch-row {
+  position: relative;
+  border-bottom: 2px dashed var(--hgss-border) !important;
+  transition: background 0.1s ease;
+}
+
+.fl-catch-row:hover {
+  background: var(--hgss-soft) !important;
+}
+
+.fl-catch-row:hover .fl-card-arrow {
+  color: var(--hgss-hp-red);
+  transform: translateX(3px);
+}
+
+.fl-catch-name b {
+  font-family: var(--hgss-font-pixel);
+  font-size: 15px;
+}
+
+.fl-catch-length,
+.fl-catch-weight {
+  font-family: var(--hgss-font-num) !important;
+  font-size: 11px !important;
+  color: var(--hgss-ink) !important;
+}
+
+.fl-table-pill {
+  border: 1.5px solid var(--hgss-ink) !important;
+  border-radius: 4px !important;
+  background: var(--hgss-bg-2) !important;
+  font-family: var(--hgss-font-pixel);
+  font-size: 11px !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. FISHDEX (/collection) — GRID & LIST MODE + LOCKED ??? SILHOUETTES
+   -------------------------------------------------------------------------- */
+.fl-collection-progress {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-gold), 0 4px 0 var(--hgss-card-shadow);
+  min-width: 260px !important;
+}
+
+.fl-species-card {
+  position: relative;
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-card-inner), 0 4px 0 var(--hgss-card-shadow) !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+.fl-species-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-gold), 0 6px 0 var(--hgss-card-shadow) !important;
+}
+
+.fl-species-number {
+  font-family: var(--hgss-font-num) !important;
+  font-size: 10px !important;
+  color: var(--hgss-silver) !important;
+}
+
+.fl-species-badge {
+  border: 1.5px solid var(--hgss-ink) !important;
+  border-radius: 3px !important;
+  background: var(--hgss-hp-green) !important;
+  color: #FFFFFF !important;
+  font-family: var(--hgss-font-pixel) !important;
+  font-size: 11px !important;
+}
+
+.fl-species-stage {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 4px !important;
+  background:
+    radial-gradient(var(--hgss-grid-dot) 1px, transparent 1px),
+    var(--hgss-bg) !important;
+  background-size: 8px 8px !important;
+}
+
+.fl-species-card h2 {
+  font-family: var(--hgss-font-pixel) !important;
+  font-size: 17px !important;
+}
+
+.fl-species-stats {
+  border-top: 2px dashed var(--hgss-border) !important;
+  font-family: var(--hgss-font-pixel);
+  font-size: 12px !important;
+}
+
+.hgss-dex-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+}
+
+/* Fishdex List View */
+.fl-collection.is-list-mode {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+}
+
+.fl-collection.is-list-mode .fl-species-card {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px !important;
+}
+
+.fl-collection.is-list-mode .fl-species-stage {
+  width: 72px;
+  height: 56px;
+  margin: 0 !important;
+}
+
+.fl-collection.is-list-mode .fl-species-stats {
+  border-top: 0 !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+/* Locked Fishdex Entry (Silhouette ???) */
+.fl-species-card.is-locked {
+  background: var(--hgss-bg-2) !important;
+  opacity: 0.86;
+  cursor: default;
+}
+
+.fl-species-card.is-locked:hover {
+  transform: none !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-card-inner), 0 4px 0 var(--hgss-card-shadow) !important;
+}
+
+.fl-species-card.is-locked .fl-species-badge {
+  background: #525B6B !important;
+  color: #E2E8F0 !important;
+}
+
+.hgss-locked-silhouette {
+  width: 82px;
+  height: 46px;
+  image-rendering: pixelated;
+  color: #3A4250;
+  opacity: 0.85;
+}
+
+:root[data-theme="dark"] .hgss-locked-silhouette {
+  color: #101826;
+}
+
+/* --------------------------------------------------------------------------
+   9. WILD ENCOUNTER FORM (add-catch.tsx) & CELEBRATION DIALOG
+   -------------------------------------------------------------------------- */
+.fl-catch-dialog {
+  border: 3.5px solid var(--hgss-ink) !important;
+  border-radius: 8px !important;
+  background: var(--hgss-card) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow:
+    inset 0 0 0 2px var(--hgss-gold),
+    0 8px 0 rgba(20, 26, 36, 0.45) !important;
+}
+
+.fl-dialog-header {
+  background: var(--hgss-topbar-bg);
+  color: #FFFDF7;
+  border-bottom: 3px solid var(--hgss-ink) !important;
+}
+
+.fl-dialog-header h2 {
+  font-family: var(--hgss-font-pixel) !important;
+  color: #FFFDF7 !important;
+}
+
+.fl-dialog-eyebrow {
+  color: var(--hgss-gold-light) !important;
+  font-family: var(--hgss-font-num) !important;
+  font-size: 9px !important;
+}
+
+.fl-dialog-close {
+  border: 2px solid var(--hgss-ink) !important;
+  background: var(--hgss-card) !important;
+  color: var(--hgss-ink) !important;
+}
+
+.hgss-encounter-prompt {
+  position: relative;
+  margin: 12px 18px 0;
+  padding: 11px 28px 11px 14px;
+  border: 2.5px solid var(--hgss-ink);
+  border-radius: 5px;
+  background: var(--hgss-bg);
+  box-shadow: inset 0 0 0 2px var(--hgss-card-inner);
+  font-family: var(--hgss-font-pixel);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--hgss-ink);
+}
+
+.hgss-encounter-prompt strong {
+  color: var(--hgss-ocean);
+}
+
+.fl-step-nav {
+  background: var(--hgss-bg-2) !important;
+  border-bottom: 2.5px solid var(--hgss-ink) !important;
+}
+
+.fl-step-track {
+  height: 4px !important;
+  background: var(--hgss-gold) !important;
+  box-shadow: none !important;
+}
+
+.fl-step-tab {
+  font-family: var(--hgss-font-pixel) !important;
+  font-size: 13px !important;
+}
+
+.fl-step-tab.is-active .fl-step-code {
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+  border-color: var(--hgss-ink) !important;
+}
+
+.fl-step-tab.is-done .fl-step-code {
+  background: var(--hgss-hp-green) !important;
+  color: #FFFFFF !important;
+  border-color: var(--hgss-ink) !important;
+}
+
+.fl-photo-picker {
+  border: 2.5px dashed var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-bg) !important;
+}
+
+.fl-period-switch span {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 4px !important;
+  font-family: var(--hgss-font-pixel);
+}
+
+.fl-period-switch input:checked + span {
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+  box-shadow: inset 0 2px 0 #FFF3C4;
+}
+
+.fl-quickpick-chip {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 4px !important;
+  background: var(--hgss-bg) !important;
+  color: var(--hgss-ink) !important;
+  font-family: var(--hgss-font-pixel);
+}
+
+.fl-quickpick-chip.is-active,
+.fl-quickpick-chip:hover {
+  background: var(--hgss-ocean) !important;
+  color: #FFFDF7 !important;
+}
+
+.fl-dialog-footer {
+  background: var(--hgss-bg-2) !important;
+  border-top: 3px solid var(--hgss-ink) !important;
+}
+
+.fl-dialog-footer .fl-cancel {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  background: var(--hgss-card) !important;
+  color: var(--hgss-ink) !important;
+  font-family: var(--hgss-font-pixel);
+}
+
+/* Victory Celebration Box after New Catch Save */
+.hgss-victory-pane {
+  padding: 24px 20px;
+  text-align: center;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  animation: hgss-pop-in 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.hgss-victory-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 2.5px solid var(--hgss-ink);
+  border-radius: 5px;
+  background: var(--hgss-hp-green);
+  color: #FFFFFF;
+  font-family: var(--hgss-font-num);
+  font-size: 10px;
+}
+
+.hgss-victory-pane h3 {
+  margin: 0;
+  font-family: var(--hgss-font-pixel);
+  font-size: 20px;
+  color: var(--hgss-ink);
+}
+
+.hgss-victory-exp {
+  width: 100%;
+  max-width: 320px;
+}
+
+/* --------------------------------------------------------------------------
+   10. TOWN MAP (/map), CATCH DETAIL, SPECIES DETAIL, TACKLE BOX (/settings)
+   -------------------------------------------------------------------------- */
+.fl-map-panel {
+  border: 3px solid var(--hgss-ink);
+  border-radius: 8px;
+  background: var(--hgss-card);
+  padding: 10px;
+  box-shadow: inset 0 0 0 2px var(--hgss-ocean), 0 4px 0 var(--hgss-card-shadow);
+}
+
+.fl-map {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 4px !important;
+}
+
+.fl-map-sidebar {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 8px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-card-inner), 0 4px 0 var(--hgss-card-shadow);
+}
+
+.fl-map-marker {
+  border: 2.5px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+  font-family: var(--hgss-font-num) !important;
+  font-size: 10px !important;
+  box-shadow: inset 0 2px 0 #FFF3C4, 0 2px 0 var(--hgss-gold-shadow);
+}
+
+.fl-map-marker[aria-pressed="true"] {
+  background: var(--hgss-hp-red) !important;
+  color: #FFFFFF !important;
+}
+
+.hgss-route-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.hgss-route-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 2px solid var(--hgss-ink);
+  border-radius: 5px;
+  background: var(--hgss-card);
+  color: var(--hgss-ink);
+  font-family: var(--hgss-font-pixel);
+  font-size: 12px;
+  box-shadow: 0 2px 0 var(--hgss-card-shadow);
+}
+
+.hgss-route-chip small {
+  font-family: var(--hgss-font-num);
+  font-size: 8px;
+  color: var(--hgss-ocean);
+}
+
+.hgss-route-chip.is-active {
+  background: var(--hgss-gold);
+  color: #262B34;
+}
+
+.hgss-route-chip.is-active small {
+  color: #262B34;
+}
+
+/* Detail Pages (SpeciesDetail & CatchDetail) */
+.fl-back {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 2px solid var(--hgss-ink);
+  border-radius: 5px;
+  background: var(--hgss-card);
+  font-family: var(--hgss-font-pixel);
+  font-size: 13px;
+  box-shadow: 0 2px 0 var(--hgss-card-shadow);
+  margin-bottom: 16px;
+}
+
+.fl-species-hero,
+.fl-detail-pixel,
+.fl-original,
+.fl-spec-card,
+.fl-gear-snapshot,
+.fl-notes,
+.fl-empty {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-card-inner), 0 4px 0 var(--hgss-card-shadow) !important;
+}
+
+.fl-edit-catch,
+.fl-delete-catch {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  font-family: var(--hgss-font-pixel) !important;
+  box-shadow: 0 3px 0 var(--hgss-card-shadow);
+}
+
+.fl-edit-catch {
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+}
+
+.fl-delete-catch {
+  background: var(--hgss-card) !important;
+  color: var(--hgss-hp-red) !important;
+}
+
+/* Tackle Box (Bag) & Settings */
+.fl-passport-card {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 8px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-gold), 0 5px 0 var(--hgss-card-shadow) !important;
+}
+
+.fl-license-header {
+  background: linear-gradient(90deg, var(--hgss-gold) 0%, #F2C45A 100%) !important;
+  color: #262B34 !important;
+  border-bottom: 3px solid var(--hgss-ink) !important;
+}
+
+:root[data-theme="dark"] .fl-license-header {
+  background: linear-gradient(90deg, #3C5375 0%, #5C7699 100%) !important;
+  color: #FFFDF7 !important;
+}
+
+.fl-license-header h1 {
+  font-family: var(--hgss-font-pixel) !important;
+}
+
+.fl-license-portrait {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-bg-2) !important;
+}
+
+.hgss-bag-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.hgss-bag-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 2.5px solid var(--hgss-ink);
+  border-radius: 6px;
+  background: var(--hgss-bg-2);
+  color: var(--hgss-ink);
+  font-family: var(--hgss-font-pixel);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--hgss-card-shadow);
+}
+
+.hgss-bag-tab.is-active {
+  background: var(--hgss-gold);
+  color: #262B34;
+  box-shadow: inset 0 2px 0 #FFF3C4, 0 3px 0 var(--hgss-gold-shadow);
+}
+
+.hgss-bag-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.hgss-bag-list {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.hgss-bag-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--hgss-ink);
+  border-radius: 5px;
+  background: var(--hgss-bg);
+  color: var(--hgss-ink);
+  text-align: left;
+  font-family: var(--hgss-font-pixel);
+  font-size: 13px;
+  transition: background 0.1s;
+}
+
+.hgss-bag-item.is-selected {
+  background: var(--hgss-card);
+  border-color: var(--hgss-ink);
+  box-shadow: inset 4px 0 0 var(--hgss-gold), 0 2px 0 var(--hgss-card-shadow);
+}
+
+.hgss-bag-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.hgss-bag-item-val {
+  font-family: var(--hgss-font-body);
+  font-size: 12px;
+  color: var(--hgss-ink-soft);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hgss-bag-detail {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.hgss-bag-detail input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 2px solid var(--hgss-ink);
+  border-radius: 4px;
+  background: var(--hgss-bg);
+  color: var(--hgss-ink);
+  font-size: 14px;
+}
+
+.fl-profile-preferences {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 8px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-card-inner), 0 4px 0 var(--hgss-card-shadow);
+  padding: 20px !important;
+}
+
+.fl-theme-options button,
+.fl-preference-action {
+  border: 2px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  font-family: var(--hgss-font-pixel) !important;
+  box-shadow: 0 2px 0 var(--hgss-card-shadow);
+}
+
+.fl-theme-options button[aria-pressed="true"] {
+  background: var(--hgss-gold) !important;
+  color: #262B34 !important;
+}
+
+/* Loading Dialog — Classic Pokémon Save Box */
+.fl-save-popup {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 8px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-gold), 0 6px 0 rgba(20, 26, 36, 0.4) !important;
+}
+
+.fl-save-popup h3 {
+  font-family: var(--hgss-font-pixel) !important;
+}
+
+/* Confirm Delete Dialog */
+.fl-confirm-dialog {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 8px !important;
+  background: var(--hgss-card) !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-hp-red), 0 6px 0 rgba(20, 26, 36, 0.4) !important;
+}
+
+/* Guest Header Bar — Matching HGSS NDS Top Bezel */
+.fl-shell-guest .fl-header {
+  height: 60px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, var(--hgss-topbar-bg) 0%, var(--hgss-topbar-bg-2) 100%) !important;
+  border-bottom: 3px solid var(--hgss-ink) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), 0 3px 0 rgba(38, 43, 52, 0.16);
+}
+
+:root[data-theme="dark"] .fl-shell-guest .fl-header {
+  border-bottom-color: var(--hgss-silver-light) !important;
+}
+
+/* Landing Page — HGSS Title Screen */
+.fl-landing.fl-landing-luminous {
+  background: transparent;
+}
+
+.fl-live-pill {
+  border: 2.5px solid var(--hgss-ink) !important;
+  border-radius: 5px !important;
+  background: var(--hgss-card) !important;
+  backdrop-filter: none !important;
+  font-family: var(--hgss-font-pixel) !important;
+  box-shadow: 0 3px 0 var(--hgss-card-shadow);
+}
+
+.fl-landing-hero h1 {
+  font-family: var(--hgss-font-pixel) !important;
+  letter-spacing: 0.02em !important;
+}
+
+.fl-landing-hero h1 span {
+  color: var(--hgss-gold) !important;
+}
+
+.fl-google-login.fl-google-primary {
+  border: 2.5px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #F4BD49 0%, var(--hgss-gold) 100%) !important;
+  color: #262B34 !important;
+  font-family: var(--hgss-font-pixel) !important;
+  font-size: 14px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 4px 0 var(--hgss-gold-shadow) !important;
+}
+
+.fl-landing-secondary {
+  border: 2.5px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-card) !important;
+  font-family: var(--hgss-font-pixel) !important;
+  box-shadow: 0 4px 0 var(--hgss-card-shadow);
+}
+
+.fl-preview-window,
+.fl-landing-pillars > div {
+  border: 3px solid var(--hgss-ink) !important;
+  border-radius: 6px !important;
+  background: var(--hgss-card) !important;
+  backdrop-filter: none !important;
+  box-shadow: inset 0 0 0 2px var(--hgss-card-inner), 0 4px 0 var(--hgss-card-shadow) !important;
+}
+
+.fl-preview-bar {
+  background: var(--hgss-silver);
+  color: #FFFDF7 !important;
+  border-bottom: 2.5px solid var(--hgss-ink) !important;
+  font-family: var(--hgss-font-num) !important;
+  font-size: 9px !important;
+}
+
+/* --------------------------------------------------------------------------
+   11. RESPONSIVE POLISH (375px Mobile-First Guardrails)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1020px) {
+  .fl-desktop-nav {
+    display: none !important;
+  }
+
+  .fl-mobile-only-burger {
+    display: grid !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .hgss-trainer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hgss-johto-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hgss-bag-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .fl-map-split {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .hgss-trainer-body {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .fl-collection.is-list-mode .fl-species-card {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+
+  .fl-collection.is-list-mode .fl-species-stats {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    border-top: 2px dashed var(--hgss-border) !important;
+    padding-top: 8px !important;
+  }
+
+  .fl-catch-list-table .fl-table-head {
+    display: none;
+  }
+
+  .fl-catch-list-table .fl-catch-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto !important;
+    gap: 8px 10px !important;
+  }
+
+  .fl-catch-list-table .fl-catch-gear,
+  .fl-catch-list-table .fl-catch-weight,
+  .fl-catch-list-table .fl-card-arrow {
+    display: none;
+  }
+
+  .fl-theme-toggle span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hgss-cursor,
+  .hgss-caret,
+  .hgss-victory-pane {
+    animation: none !important;
+  }
+}

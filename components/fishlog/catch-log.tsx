@@ -19,6 +19,12 @@ import PixelFish from "./pixel-fish";
 type SortKey = "date" | "length" | "weight";
 type SortDir = "desc" | "asc";
 
+function formatWeight(weight?: number) {
+  if (!weight) return "—";
+  if (weight >= 1000) return `${(weight / 1000).toFixed(2)} kg`;
+  return `${weight} g`;
+}
+
 export function CatchRows({
   catches,
   species,
@@ -35,10 +41,10 @@ export function CatchRows({
           <span>標本</span>
           <span>魚種</span>
           <span>日期與時段</span>
-          <span>釣點</span>
+          <span>出沒釣點</span>
           <span>長度</span>
           <span>重量</span>
-          <span>釣組</span>
+          <span>屬性／釣組</span>
           <span />
         </div>
       )}
@@ -46,6 +52,7 @@ export function CatchRows({
         const fish = species.find((s) => s.id === c.speciesId);
         if (!fish) return null;
         const gearLabel = c.gearName || c.lure || c.rod;
+        const periodLabel = catchTimeLabel(c);
         return (
           <Link href={`/catches/${c.id}`} className="fl-catch-row" key={c.id}>
             <PixelFish species={fish} />
@@ -59,7 +66,7 @@ export function CatchRows({
               <Clock3 size={13} aria-hidden="true" />
               <time>
                 {c.date}
-                {catchTimeLabel(c) && ` · ${catchTimeLabel(c)}`}
+                {periodLabel && ` · ${periodLabel}`}
               </time>
             </span>
             <span className="fl-catch-location">
@@ -69,17 +76,18 @@ export function CatchRows({
             <span className="fl-catch-length">
               {c.length ?? "—"} <small>cm</small>
             </span>
-            <span className="fl-catch-weight">
-              {c.weight ? (
-                <>
-                  {c.weight} <small>g</small>
-                </>
-              ) : (
-                "—"
-              )}
-            </span>
+            <span className="fl-catch-weight">{formatWeight(c.weight)}</span>
             <span className="fl-catch-gear">
-              {gearLabel ? <span className="fl-table-pill">{gearLabel}</span> : "—"}
+              {c.period === "evening" ? (
+                <span className="hgss-badge hgss-badge-night mr-1">夜釣</span>
+              ) : c.period === "morning" ? (
+                <span className="hgss-badge hgss-badge-morning mr-1">朝釣</span>
+              ) : null}
+              {gearLabel ? (
+                <span className="fl-table-pill">{gearLabel}</span>
+              ) : !c.period ? (
+                "—"
+              ) : null}
             </span>
             <ArrowRight className="fl-card-arrow" size={16} aria-hidden="true" />
           </Link>
@@ -151,12 +159,12 @@ export default function CatchLog({
     <section id="catch-log" className="fl-log">
       <div className="fl-section-header fl-log-title">
         <div>
-          <span className="fl-eyebrow">CATCH LOG // DATA GRID</span>
-          <h2>漁獲紀錄</h2>
+          <span className="fl-eyebrow">ADVENTURE LOG // CATCH RECORDS</span>
+          <h2>冒險漁獲紀錄</h2>
         </div>
         <div className="fl-log-header-right">
-          <span className="fl-result-count" aria-live="polite">
-            {filtered.length} / {catches.length} 筆紀錄
+          <span className="hgss-badge hgss-badge-water" aria-live="polite">
+            {filtered.length} / {catches.length} 筆
           </span>
           <div className="fl-view-switch" role="group" aria-label="檢視模式">
             <button
@@ -172,10 +180,10 @@ export default function CatchLog({
               type="button"
               aria-pressed={view === "compact"}
               onClick={() => setView("compact")}
-              title="精簡列表"
+              title="精簡清單"
             >
               <LayoutList size={14} aria-hidden="true" />
-              <span>列表</span>
+              <span>清單</span>
             </button>
           </div>
         </div>
@@ -187,7 +195,7 @@ export default function CatchLog({
           <input
             type="search"
             aria-label="搜尋漁獲"
-            placeholder="搜尋魚種、地點或裝備"
+            placeholder="搜尋魚種、釣點或路亞裝備…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -293,13 +301,13 @@ export default function CatchLog({
         <div className="fl-empty">
           <h2>
             {catches.length
-              ? "呢個篩選未有紀錄。"
-              : "水邊嘅故事，由第一尾開始。"}
+              ? "呢個篩選條件暫時未搵到漁獲紀錄。"
+              : "水邊冒險由第一尾魚開始！"}
           </h2>
           <p>
             {catches.length
-              ? "試下其他魚種、地點或年份。"
-              : "新增漁獲，收藏會隨每次釣魚慢慢成長。"}
+              ? "試下轉其他魚種、釣點或者年份再搵。"
+              : "點擊上方「收竿紀錄」，解鎖你嘅第一格魚類圖鑑！"}
           </p>
         </div>
       )}

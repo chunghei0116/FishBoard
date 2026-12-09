@@ -1,5 +1,5 @@
 import type { StyleSpecification } from "maplibre-gl";
-/** Retain labels and source attribution, with a restrained Sea-Breeze Minimal water/land palette. */
+/** Retain labels and source attribution, with a Pokémon HGSS Town Map water/land palette (HeartGold parchment vs SoulSilver night). */
 export function journalMapStyle(
   style: StyleSpecification,
   dark: boolean,
@@ -11,7 +11,7 @@ export function journalMapStyle(
       if (layer.type === "background")
         return {
           ...layer,
-          paint: { ...paint, "background-color": dark ? "#0f181c" : "#f6fafb" },
+          paint: { ...paint, "background-color": dark ? "#162334" : "#F0EAD6" },
         } as typeof layer;
       if (layer.type === "fill") {
         const water = layer.id.includes("water");
@@ -21,11 +21,11 @@ export function journalMapStyle(
             ...paint,
             "fill-color": water
               ? dark
-                ? "#162c34"
-                : "#d8ecf2"
+                ? "#1B3B52"
+                : "#8EC6D6"
               : dark
-                ? "#142127"
-                : "#eff5f6",
+                ? "#223147"
+                : "#E6DEC4",
           },
         } as typeof layer;
       }
@@ -36,11 +36,11 @@ export function journalMapStyle(
             ...paint,
             "line-color": layer.id.includes("water")
               ? dark
-                ? "#264956"
-                : "#b0d4df"
+                ? "#336382"
+                : "#5FA4B8"
               : dark
-                ? "#22363f"
-                : "#ffffff",
+                ? "#324763"
+                : "#CFC4A3",
           },
         } as typeof layer;
       if (layer.type === "symbol")
@@ -48,8 +48,8 @@ export function journalMapStyle(
           ...layer,
           paint: {
             ...paint,
-            "text-color": dark ? "#88a4af" : "#647d87",
-            "text-halo-color": dark ? "#0f181c" : "#ffffff",
+            "text-color": dark ? "#B8CCE3" : "#262B34",
+            "text-halo-color": dark ? "#162334" : "#FBF9F0",
           },
         } as typeof layer;
       if (layer.type === "raster")

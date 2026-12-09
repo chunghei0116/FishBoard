@@ -13,7 +13,7 @@ import {
   NotebookPen,
   BookOpen,
   MapPin,
-  Settings,
+  Backpack,
   Plus,
   LogIn,
   ChevronDown,
@@ -26,6 +26,7 @@ import {
 import { useFishLog } from "./provider";
 import { ThemeSwitch } from "./theme";
 import PokegearMobileHome from "./pokegear-mobile-home";
+import { HpProgressBar, TypeBadge, computeTrainerStats } from "./hgss-ui";
 import { journalMapStyle } from "@/lib/map-style";
 import { catchMarkerKey, speciesName } from "@/lib/fish-log";
 import {
@@ -44,11 +45,11 @@ import "maplibre-gl/dist/maplibre-gl.css";
 const AddCatch = dynamic(() => import("./add-catch"), { ssr: false });
 
 const NAV_ITEMS = [
-  { href: "/", label: "香港水域", Icon: Waves },
-  { href: "/journal", label: "漁獲日誌", Icon: NotebookPen },
-  { href: "/collection", label: "魚種圖鑑", Icon: BookOpen },
-  { href: "/map", label: "釣獲地圖", Icon: MapPin },
-  { href: "/settings", label: "設定與裝備", Icon: Settings },
+  { href: "/", label: "城都水域", Icon: Waves },
+  { href: "/journal", label: "漁獲紀錄", Icon: NotebookPen },
+  { href: "/collection", label: "魚類圖鑑", Icon: BookOpen },
+  { href: "/map", label: "釣點地圖", Icon: MapPin },
+  { href: "/settings", label: "道具箱", Icon: Backpack },
 ];
 
 const HK_CENTER: [number, number] = [114.165, 22.305];
@@ -79,7 +80,7 @@ function buildStationTideCurve(station: StationCurrent["station"], centerMs: num
 export default function HKWatersDashboard() {
   const { user, data, login, config, loading } = useFishLog();
   const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme !== "light";
+  const isDark = resolvedTheme === "dark";
 
   const mapHost = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -100,7 +101,12 @@ export default function HKWatersDashboard() {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [loginBusy, setLoginBusy] = useState(false);
   const [weather, setWeather] = useState<HKWeatherPayload>(fallbackHKOWeather);
+  const weatherRef = useRef<HKWeatherPayload>(weather);
   const [weatherLoading, setWeatherLoading] = useState(true);
+
+  useEffect(() => {
+    weatherRef.current = weather;
+  }, [weather]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -163,9 +169,13 @@ export default function HKWatersDashboard() {
     return data.catches.filter((c) => catchMarkerKey(c) !== null);
   }, [user, data.catches]);
 
-  const speciesCount = useMemo(
-    () => new Set(data.catches.map((c) => c.speciesId)).size,
-    [data.catches],
+  const trainer = useMemo(
+    () =>
+      computeTrainerStats(
+        user ? data.catches : [],
+        user ? data.species : [],
+      ),
+    [user, data.catches, data.species],
   );
 
   const shouldMountMap = !isMobile;
@@ -179,7 +189,6 @@ export default function HKWatersDashboard() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  // Clean static Hong Kong MapLibre map on Desktop (NO animated water current canvas)
   useEffect(() => {
     if (!shouldMountMap) return;
     let disposed = false;
@@ -232,12 +241,19 @@ export default function HKWatersDashboard() {
 
         markers.clear();
         for (const station of HK_COASTAL_STATIONS) {
+          const reading = weatherRef.current.stations.find(
+            (r) => r.station.id === station.id,
+          );
+          const initTemp =
+            reading && reading.temperature !== null
+              ? `${reading.temperature}°`
+              : "--°";
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "hk-temp-pin";
           btn.dataset.stationId = station.id;
           btn.setAttribute("aria-pressed", String(station.id === selectedId));
-          btn.innerHTML = `<span class="hk-temp-pin-dot" aria-hidden="true"></span><b>${station.name}</b><small>--°</small>`;
+          btn.innerHTML = `<span class="hk-temp-pin-dot" aria-hidden="true"></span><b>${station.name}</b><small>${initTemp}</small>`;
           btn.addEventListener("click", () => {
             setSelectedId(station.id);
             setWidgetCollapsed(false);
@@ -252,13 +268,14 @@ export default function HKWatersDashboard() {
           markers.set(station.id, btn);
         }
 
+        // Sync immediately even before style tiles finish loading
+        setMapReady(true);
         instance.on("load", () => {
           if (!disposed) setMapReady(true);
         });
-        if (instance.loaded()) setMapReady(true);
       } catch {
         if (!disposed) {
-          setMapError("底圖暫時未能載入，仍可查看天文台實時天氣及潮汐。");
+          setMapError("城都海域底圖暫時未能載入，仍可查看天文台實時天氣及潮汐。");
         }
       }
     }
@@ -356,76 +373,82 @@ export default function HKWatersDashboard() {
     : weather.live
       ? `HKO ${formatWeatherUpdateTime(weather.updatedAt)}`
       : "天文台離線";
+  const tideSpan = Math.max(0.4, tideCurve.high.m - tideCurve.low.m);
+  const tidePercent = Math.round(
+    Math.max(10, Math.min(100, ((selectedTide.tideMeters - tideCurve.low.m) / tideSpan) * 100)),
+  );
 
   return (
     <div className={`hk-dashboard${isMobile ? " is-mobile-home" : ""}`}>
-      <header className="fl-topbar">
-        <div className="fl-topbar-left">
-          <button
-            type="button"
-            className="fl-burger-btn fl-mobile-only-burger"
-            aria-label={menuOpen ? "關閉功能選單" : "開啟功能選單"}
-            aria-expanded={menuOpen}
-            aria-controls="hk-burger-drawer"
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            {menuOpen ? <X size={18} strokeWidth={1.9} /> : <Menu size={18} strokeWidth={1.9} />}
-          </button>
-          <Link href="/" className="fl-brand" aria-label="Fishboard 香港水域首頁">
-            <span className="fl-brand-mark">
-              <Fish size={16} strokeWidth={1.9} aria-hidden="true" />
-            </span>
-            <span>
-              <b>Fishboard</b>
-              <small>HK WATERS</small>
-            </span>
-          </Link>
-          <nav className="fl-desktop-nav" aria-label="主要導覽">
-            {NAV_ITEMS.map(({ href, label }) => {
-              const active = href === "/";
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={"fl-top-nav-link" + (active ? " is-active" : "")}
-                >
-                  <span>{label}</span>
-                  {href === "/collection" && user && speciesCount > 0 && (
-                    <small>{speciesCount}</small>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-        <div className="fl-header-actions">
-          <ThemeSwitch />
-          {user ? (
+      {!isMobile && (
+        <header className="fl-topbar">
+          <div className="fl-topbar-left">
             <button
               type="button"
-              className="fl-primary fl-desktop-add"
-              onClick={() => {
-                setQuickLocation(undefined);
-                setAdding(true);
-              }}
+              className="fl-burger-btn fl-mobile-only-burger"
+              aria-label={menuOpen ? "關閉功能選單" : "開啟功能選單"}
+              aria-expanded={menuOpen}
+              aria-controls="hk-burger-drawer"
+              onClick={() => setMenuOpen((prev) => !prev)}
             >
-              <Plus size={15} strokeWidth={2.2} />
-              新增漁獲
+              {menuOpen ? <X size={18} strokeWidth={2.2} /> : <Menu size={18} strokeWidth={2.2} />}
             </button>
-          ) : (
-            <button
-              type="button"
-              className="fl-primary fl-desktop-add"
-              disabled={loginBusy || loading || !config?.firebase}
-              onClick={() => void handleLogin()}
-            >
-              <LogIn size={15} strokeWidth={1.9} />
-              {loginBusy ? "登入中…" : "Google 登入"}
-            </button>
-          )}
-        </div>
-      </header>
+            <Link href="/" className="fl-brand" aria-label="Fishboard 心金釣魚日誌首頁">
+              <span className="fl-brand-mark">
+                <Fish size={17} strokeWidth={2.2} aria-hidden="true" />
+              </span>
+              <span>
+                <b>FISHBOARD</b>
+                <small>JOHTO ANGLER</small>
+              </span>
+            </Link>
+            <nav className="fl-desktop-nav" aria-label="主要導覽">
+              {NAV_ITEMS.map(({ href, label }) => {
+                const active = href === "/";
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className={"fl-top-nav-link" + (active ? " is-active" : "")}
+                  >
+                    <span>{label}</span>
+                    {href === "/collection" && user && trainer.speciesCount > 0 && (
+                      <small>{trainer.speciesCount}</small>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+          <div className="fl-header-actions">
+            <ThemeSwitch />
+            {user ? (
+              <button
+                type="button"
+                className="fl-primary fl-desktop-add"
+                onClick={() => {
+                  setQuickLocation(undefined);
+                  setAdding(true);
+                }}
+              >
+                <Plus size={15} strokeWidth={2.4} />
+                收竿紀錄
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="fl-primary fl-desktop-add"
+                disabled={loginBusy || loading || !config?.firebase}
+                onClick={() => void handleLogin()}
+              >
+                <LogIn size={15} strokeWidth={2} />
+                {loginBusy ? "登入中…" : "Google 登入"}
+              </button>
+            )}
+          </div>
+        </header>
+      )}
 
       {menuOpen && (
         <div
@@ -438,16 +461,16 @@ export default function HKWatersDashboard() {
         id="hk-burger-drawer"
         className="fl-sidebar fl-drawer"
         data-open={menuOpen ? "true" : "false"}
-        aria-label="功能選單"
+        aria-label="城都選單"
       >
         <div className="fl-drawer-head">
           <Link href="/" className="fl-brand" onClick={() => setMenuOpen(false)}>
             <span className="fl-brand-mark">
-              <Fish size={16} strokeWidth={1.9} aria-hidden="true" />
+              <Fish size={17} strokeWidth={2.2} aria-hidden="true" />
             </span>
             <span>
-              <b>Fishboard</b>
-              <small>HK WATERS</small>
+              <b>FISHBOARD</b>
+              <small>JOHTO ANGLER</small>
             </span>
           </Link>
           <button
@@ -456,10 +479,10 @@ export default function HKWatersDashboard() {
             aria-label="關閉選單"
             onClick={() => setMenuOpen(false)}
           >
-            <X size={17} strokeWidth={1.9} />
+            <X size={17} strokeWidth={2.2} />
           </button>
         </div>
-        <p className="fl-sidebar-label">NAVIGATION</p>
+        <p className="fl-sidebar-label">JOHTO MENU</p>
         <nav aria-label="側欄主要導覽">
           {NAV_ITEMS.map(({ href, label, Icon }) => {
             const active = href === "/";
@@ -471,10 +494,10 @@ export default function HKWatersDashboard() {
                 className={"fl-nav-link" + (active ? " is-active" : "")}
                 onClick={() => setMenuOpen(false)}
               >
-                <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+                <Icon size={16} strokeWidth={2} aria-hidden="true" />
                 <span>{label}</span>
-                {href === "/collection" && user && speciesCount > 0 && (
-                  <small>{speciesCount}</small>
+                {href === "/collection" && user && trainer.speciesCount > 0 && (
+                  <small>{trainer.speciesCount}</small>
                 )}
               </Link>
             );
@@ -491,35 +514,41 @@ export default function HKWatersDashboard() {
                 setAdding(true);
               }}
             >
-              <Plus size={15} strokeWidth={2.2} />
-              新增漁獲
+              <Plus size={15} strokeWidth={2.4} />
+              收竿紀錄
             </button>
           ) : (
-            <Link
-              href="/login"
+            <button
+              type="button"
               className="fl-primary"
-              onClick={() => setMenuOpen(false)}
+              disabled={loginBusy || loading || !config?.firebase}
+              onClick={() => {
+                setMenuOpen(false);
+                void handleLogin();
+              }}
             >
-              <LogIn size={15} strokeWidth={1.9} />
+              <LogIn size={15} strokeWidth={2} />
               登入日誌
-            </Link>
+            </button>
           )}
         </div>
         <div className="fl-sidebar-note">
-          <b>{user ? user.displayName || "釣魚日誌會員" : "訪客瀏覽模式"}</b>
-          <p>{user ? user.email || "私人日誌帳戶" : "登入後即可管理個人漁獲及像素圖鑑。"}</p>
+          <b>
+            {user
+              ? `${user.displayName || "釣手會員"} · Lv.${trainer.level}`
+              : "訪客探索模式"}
+          </b>
+          <p>{user ? user.email || "私人日誌帳戶" : "登入後即可建立釣手名片與魚類圖鑑。"}</p>
           {user && (
             <div className="fl-sidebar-meta">
-              <span><strong>{data.catches.length}</strong>漁獲</span>
-              <span><strong>{speciesCount}</strong>魚種</span>
+              <span><strong>{trainer.totalCatches}</strong>漁獲</span>
+              <span><strong>{trainer.speciesCount}</strong>圖鑑</span>
             </div>
           )}
         </div>
       </aside>
 
-      {/* ================================================================
-          DESKTOP VIEW: Clean Static HK Map + Compact Top-Right Weather Bento
-          ================================================================ */}
+      {/* DESKTOP VIEW: Johto Waters Map + Trainer Card HUD + Weather Dialogue Box */}
       {!isMobile ? (
         <main className="hk-map-stage">
           <div ref={mapHost} className="hk-map" aria-label="香港沿岸氣溫與釣點地圖" />
@@ -530,23 +559,58 @@ export default function HKWatersDashboard() {
             </div>
           )}
 
-          {user && mappedCatches.length > 0 && (
-            <div className="hk-map-topleft">
+          {/* Top-Left Trainer Card HUD + Quick Johto Menu */}
+          <div className="hk-map-topleft">
+            <section className="hgss-map-trainer-hud" aria-label="釣手名片速覽">
+              <div className="hgss-map-trainer-head">
+                <b>{user ? user.displayName || "釣手會員" : "城都訪客釣手"}</b>
+                <TypeBadge tone="gold">Lv.{trainer.level}</TypeBadge>
+              </div>
+              <div className="hgss-map-trainer-metrics">
+                <div>
+                  <span>總釣獲</span>
+                  <strong>{user ? `${trainer.totalCatches}尾` : "—"}</strong>
+                </div>
+                <div>
+                  <span>最大 PB</span>
+                  <strong>{trainer.bestLength ? `${trainer.bestLength}cm` : "—"}</strong>
+                </div>
+                <div>
+                  <span>圖鑑數</span>
+                  <strong>{user ? `${trainer.speciesCount}種` : "—"}</strong>
+                </div>
+              </div>
+              <HpProgressBar
+                value={user ? Math.max(12, trainer.expPct) : 20}
+                tag="EXP"
+                tone="gold"
+                ariaLabel="釣手經驗值進度"
+              />
+              <nav className="hgss-map-quickmenu" aria-label="城都快捷選單">
+                <Link href="/collection">圖鑑</Link>
+                <Link href="/journal">紀錄</Link>
+                <Link href="/map">釣點</Link>
+                <Link href="/settings">道具箱</Link>
+              </nav>
+            </section>
+
+            {user && mappedCatches.length > 0 && (
               <button
                 type="button"
-                className="hk-flow-toggle"
+                className="hgss-btn hgss-btn-parchment hgss-btn-sm"
                 aria-pressed={showCatches}
                 onClick={() => setShowCatches((v) => !v)}
               >
                 <MapPin size={13} />
-                <span>我的漁獲 ({mappedCatches.length})</span>
+                <span>我的釣點標記 ({mappedCatches.length})</span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
 
+          {/* Top-Right HGSS Weather & Tide Dialogue Box */}
           <aside
             className={`hk-weather-corner${widgetCollapsed ? " is-collapsed" : ""}`}
-            aria-label="香港天文台實時天氣及潮汐小卡"
+            aria-label="香港天文台實時天氣及潮汐對話框"
           >
             <div className="hk-corner-head">
               <div className="hk-corner-source">
@@ -556,7 +620,7 @@ export default function HKWatersDashboard() {
               <button
                 type="button"
                 className="hk-corner-toggle"
-                aria-label={widgetCollapsed ? "展開天氣小卡" : "收合天氣小卡"}
+                aria-label={widgetCollapsed ? "展開天氣對話框" : "收合天氣對話框"}
                 onClick={() => setWidgetCollapsed((v) => !v)}
               >
                 {widgetCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
@@ -595,7 +659,7 @@ export default function HKWatersDashboard() {
             ) : (
               <div className="hk-warning-strip">
                 <ShieldCheck size={12} aria-hidden="true" />
-                <span>現時無生效天氣警告</span>
+                <span>水域平靜 · 現時無生效天氣警告</span>
               </div>
             )}
 
@@ -606,30 +670,14 @@ export default function HKWatersDashboard() {
                     <span>
                       潮汐 · <b>{selectedTide.tideMeters.toFixed(2)}m</b>
                     </span>
-                    <span className="hk-phase-tag">{selectedTide.phase}</span>
+                    <TypeBadge tone="water">{selectedTide.phase}</TypeBadge>
                   </div>
-                  <svg viewBox="0 0 300 58" aria-label="24 小時潮汐參考曲線">
-                    <defs>
-                      <linearGradient id="hk-mini-fill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="var(--fl-cyan)" stopOpacity="0.28" />
-                        <stop offset="100%" stopColor="var(--fl-cyan)" stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-                    <path d={tideCurve.area} fill="url(#hk-mini-fill)" />
-                    <path
-                      d={tideCurve.line}
-                      fill="none"
-                      stroke="var(--fl-cyan)"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                    />
-                    <circle
-                      cx={tideCurve.now.x}
-                      cy={tideCurve.now.y}
-                      r="3.2"
-                      fill="var(--fl-cyan)"
-                    />
-                  </svg>
+                  <HpProgressBar
+                    value={tidePercent}
+                    tag="TIDE"
+                    tone="ocean"
+                    ariaLabel="潮位高度"
+                  />
                 </div>
 
                 <div className="hk-corner-stations" role="list" aria-label="切換沿海測站">
@@ -667,8 +715,8 @@ export default function HKWatersDashboard() {
                       setAdding(true);
                     }}
                   >
-                    <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
-                    於「{selectedStation.name}」快速記錄
+                    <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
+                    於「{selectedStation.name}」收竿紀錄
                   </button>
                 )}
               </>
@@ -676,9 +724,6 @@ export default function HKWatersDashboard() {
           </aside>
         </main>
       ) : (
-        /* ================================================================
-           MOBILE VIEW: Proposal 2 — Pokémon HeartGold Pokégear Touch Menu
-           ================================================================ */
         <PokegearMobileHome
           weather={weather}
           weatherLoading={weatherLoading}
@@ -690,8 +735,14 @@ export default function HKWatersDashboard() {
           isLoggedIn={Boolean(user)}
           loginBusy={loginBusy}
           loginDisabled={loading || !config?.firebase}
-          catchCount={data.catches.length}
-          speciesCount={speciesCount}
+          trainerName={user ? user.displayName || "釣手會員" : "城都訪客釣手"}
+          trainerLevel={trainer.level}
+          trainerRank={trainer.rankTitle}
+          expPct={trainer.expPct}
+          catchCount={trainer.totalCatches}
+          speciesCount={trainer.speciesCount}
+          bestLength={trainer.bestLength}
+          topSpot={trainer.topSpot}
           onSelectStation={selectCoastalStation}
           onQuickAdd={() => {
             setQuickLocation({
@@ -702,6 +753,7 @@ export default function HKWatersDashboard() {
             setAdding(true);
           }}
           onLogin={() => void handleLogin()}
+          onOpenMenu={() => setMenuOpen(true)}
         />
       )}
 

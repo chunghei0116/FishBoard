@@ -10,39 +10,19 @@ import {
 } from "lucide-react";
 import { useLoading } from "./loading-dialog";
 import { useFishLog } from "./provider";
+import { HpProgressBar, RetroCard, TypeBadge } from "./hgss-ui";
 import {
   HK_WATER_STATIONS,
   evaluateStationCurrent,
   formatHKTime,
 } from "@/lib/hk-currents";
 
-function buildTidePath(nowMs: number) {
-  const station = HK_WATER_STATIONS[0];
-  const points: Array<{ x: number; y: number }> = [];
-  for (let i = 0; i <= 24; i++) {
-    const sample = evaluateStationCurrent(
-      station,
-      nowMs + (i - 6) * 3_600_000,
-    );
-    const x = (i / 24) * 280;
-    const norm = (sample.tideMeters - 0.25) / 2.4;
-    const y = 70 - Math.max(0.08, Math.min(0.92, norm)) * 56;
-    points.push({ x, y });
-  }
-  const line = points
-    .map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
-    .join(" ");
-  const area = `${line} L280,76 L0,76 Z`;
-  const nowPoint = points[6];
-  return { line, area, nowPoint };
-}
-
 export default function Landing() {
   const { login, loading, config, error } = useFishLog();
   const [busy, setBusy] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [nowMs] = useState(() => Date.now());
-  useLoading(busy, "登入中…", 2);
+  useLoading(busy, "正在連接釣魚冒險存檔…", 2);
 
   const telemetry = useMemo(() => {
     const featured = HK_WATER_STATIONS.slice(0, 3).map((s) =>
@@ -52,7 +32,6 @@ export default function Landing() {
       timeLabel: formatHKTime(nowMs),
       primary: featured[0],
       featured,
-      curve: buildTidePath(nowMs),
     };
   }, [nowMs]);
 
@@ -77,72 +56,25 @@ export default function Landing() {
 
   return (
     <main className="fl-landing fl-landing-luminous">
-      {/* Bioluminescent Ocean Current Streamlines Backdrop */}
-      <svg
-        className="fl-streamlines-bg"
-        viewBox="0 0 1440 760"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="fl-stream-1" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="var(--fl-cyan)" stopOpacity="0" />
-            <stop offset="38%" stopColor="var(--fl-cyan)" stopOpacity="0.45" />
-            <stop offset="72%" stopColor="var(--fl-emerald)" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="var(--fl-emerald)" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="fl-stream-2" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="var(--fl-emerald)" stopOpacity="0" />
-            <stop offset="50%" stopColor="var(--fl-cyan)" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="var(--fl-cyan)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M-60,480 C240,380 420,560 720,420 C1020,280 1180,360 1500,240"
-          fill="none"
-          stroke="url(#fl-stream-1)"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M-80,530 C260,430 460,610 760,468 C1050,330 1210,415 1520,295"
-          fill="none"
-          stroke="url(#fl-stream-1)"
-          strokeWidth="1"
-          opacity="0.7"
-        />
-        <path
-          d="M-40,585 C300,485 510,650 820,510 C1100,385 1260,465 1520,360"
-          fill="none"
-          stroke="url(#fl-stream-2)"
-          strokeWidth="1"
-        />
-        <path
-          d="M-40,390 C280,310 520,470 840,340 C1120,225 1280,290 1500,180"
-          fill="none"
-          stroke="url(#fl-stream-2)"
-          strokeWidth="0.9"
-        />
-      </svg>
-
       <div className="fl-landing-grid">
         <section className="fl-landing-hero" aria-label="Fishboard 簡介與登入">
           <div className="fl-live-pill">
-            <span className="fl-live-pulse" aria-hidden="true" />
+            <TypeBadge tone="gold">HEARTGOLD</TypeBadge>
             <span>LIVE · {telemetry.primary.station.name}</span>
             <b>+{telemetry.primary.tideMeters.toFixed(2)}m</b>
-            <small>
-              {telemetry.primary.phase} · {telemetry.primary.speedKnots.toFixed(1)} kt
-            </small>
+            <small>{telemetry.primary.phase}</small>
           </div>
 
           <h1>
-            追蹤每一股海流，
+            歡迎來到香港海域，
             <br />
-            記下每一尾漁獲<span>。</span>
+            展開你的釣手圖鑑<span>！</span>
           </h1>
-          <p className="fl-landing-lead">
-            專為香港水域打造的極簡釣魚遙測與私人日誌。結合實時海流粒子、結構化漁獲資料表、AI 像素魚標本館與 3D 釣組快照。
-          </p>
+          <RetroCard showCaret className="mt-4 mb-6">
+            <p className="m-0 text-sm leading-7">
+              「野生的海魚正在香港各個水道出沒！登入即可開啟你的專屬<strong>釣手名片</strong>、<strong>魚類圖鑑</strong>、<strong>城都釣點地圖</strong>同<strong>道具箱</strong>。」
+            </p>
+          </RetroCard>
 
           <div className="fl-landing-cta">
             <button
@@ -169,18 +101,18 @@ export default function Landing() {
                 />
               </svg>
               {loading
-                ? "準備登入…"
+                ? "準備冒險存檔…"
                 : busy
                   ? "正在連接 Google…"
-                  : "使用 Google 登入"}
+                  : "▶ 使用 Google 登入冒險"}
             </button>
             <Link href="/" className="fl-landing-secondary">
-              瀏覽香港即時水域 <ArrowUpRight size={15} aria-hidden="true" />
+              先睇香港實時水域 <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
 
           <p className="fl-login-note">
-            私人帳戶資料完全隔離，支援隨時匯出 JSON 備份。
+            私人釣魚日誌存檔完全隔離，隨時支援匯出 JSON / CSV 備份。
           </p>
 
           {!loading && !config?.firebase && (
@@ -195,11 +127,10 @@ export default function Landing() {
           )}
         </section>
 
-        {/* Glassmorphic Telemetry Product Preview */}
         <aside className="fl-landing-preview" aria-label="即時水域遙測預覽">
           <div className="fl-preview-window">
             <header className="fl-preview-bar">
-              <span>HK WATERS // TELEMETRY</span>
+              <span>POKÉGEAR // HK WATERS</span>
               <time>{telemetry.timeLabel} HKT</time>
             </header>
             <div className="fl-preview-curve">
@@ -208,39 +139,23 @@ export default function Landing() {
                   <small>{telemetry.primary.station.channel}</small>
                   <strong>{telemetry.primary.station.name}</strong>
                 </div>
-                <span className="fl-phase-pill">{telemetry.primary.phase}</span>
+                <TypeBadge tone="water">{telemetry.primary.phase}</TypeBadge>
               </div>
-              <svg viewBox="0 0 280 76" aria-hidden="true">
-                <defs>
-                  <linearGradient id="fl-tide-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--fl-cyan)" stopOpacity="0.28" />
-                    <stop offset="100%" stopColor="var(--fl-cyan)" stopOpacity="0" />
-                  </linearGradient>
-                  <linearGradient id="fl-tide-stroke" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="var(--fl-cyan)" />
-                    <stop offset="100%" stopColor="var(--fl-emerald)" />
-                  </linearGradient>
-                </defs>
-                <path d={telemetry.curve.area} fill="url(#fl-tide-fill)" />
-                <path
-                  d={telemetry.curve.line}
-                  fill="none"
-                  stroke="url(#fl-tide-stroke)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <circle
-                  cx={telemetry.curve.nowPoint.x}
-                  cy={telemetry.curve.nowPoint.y}
-                  r="4"
-                  fill="var(--fl-cyan)"
-                />
-              </svg>
+              <HpProgressBar
+                value={Math.round((telemetry.primary.tideMeters / 2.6) * 100)}
+                tag="TIDE"
+                tone="ocean"
+                label="實時潮位"
+                valueText={`${telemetry.primary.tideMeters.toFixed(2)}m`}
+              />
             </div>
             <div className="fl-preview-stations">
-              {telemetry.featured.map((item) => (
+              {telemetry.featured.map((item, idx) => (
                 <div key={item.station.id} className="fl-preview-station-row">
-                  <span>{item.station.name}</span>
+                  <span>
+                    <small>R0{idx + 1} · </small>
+                    {item.station.name}
+                  </span>
                   <small>{item.compassLabel} {item.bearingDeg}°</small>
                   <b>{item.speedKnots.toFixed(1)} kt</b>
                 </div>
@@ -250,24 +165,24 @@ export default function Landing() {
 
           <div className="fl-landing-pillars">
             <div>
-              <Waves size={15} aria-hidden="true" />
-              <b>實時水流</b>
-              <span>8 大香港水道流向</span>
+              <Waves size={16} aria-hidden="true" />
+              <b>城都水域潮汐</b>
+              <span>8 大香港沿岸實時氣溫與潮位</span>
             </div>
             <div>
-              <Layers size={15} aria-hidden="true" />
-              <b>結構化表格</b>
-              <span>排序篩選與裝備快照</span>
+              <Layers size={16} aria-hidden="true" />
+              <b>釣手名片與紀錄</b>
+              <span>累積經驗升級與個人 PB</span>
             </div>
             <div>
-              <Fish size={15} aria-hidden="true" />
-              <b>像素標本館</b>
-              <span>AI 透明像素魚圖鑑</span>
+              <Fish size={16} aria-hidden="true" />
+              <b>魚類圖鑑 Fishdex</b>
+              <span>AI 像素魚標本與剪影解鎖</span>
             </div>
             <div>
-              <Compass size={15} aria-hidden="true" />
-              <b>3D 釣組與地圖</b>
-              <span>GLB 裝備與釣點標記</span>
+              <Compass size={16} aria-hidden="true" />
+              <b>城都地圖與道具箱</b>
+              <span>路線釣點標記與 3D 釣組</span>
             </div>
           </div>
         </aside>

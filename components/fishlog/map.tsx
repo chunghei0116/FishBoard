@@ -6,9 +6,23 @@ import { useTheme } from "next-themes";
 import { journalMapStyle } from "@/lib/map-style";
 import { useFishLog } from "./provider";
 import { CatchRows } from "./catch-log";
+import { RetroCard, TypeBadge } from "./hgss-ui";
 import { sortCatches, catchMarkerKey, speciesName } from "@/lib/fish-log";
-import { X, MapPin } from "lucide-react";
+import { HK_WATER_STATIONS, evaluateStationCurrent } from "@/lib/hk-currents";
+import { X, MapPin, Waves } from "lucide-react";
 import "maplibre-gl/dist/maplibre-gl.css";
+
+function nearestTideStatus(lat?: number, lng?: number) {
+  const target =
+    lat !== undefined && lng !== undefined
+      ? [...HK_WATER_STATIONS].sort(
+          (a, b) =>
+            Math.hypot(a.lat - lat, a.lng - lng) -
+            Math.hypot(b.lat - lat, b.lng - lng),
+        )[0]
+      : HK_WATER_STATIONS[0];
+  return evaluateStationCurrent(target, Date.now());
+}
 
 export default function CatchMap() {
   const { data } = useFishLog();
@@ -18,7 +32,38 @@ export default function CatchMap() {
   const [selected, setSelected] = useState("");
   const [error, setError] = useState("");
   const [fetching, setFetching] = useState(true);
-  useLoading(fetching, "載入釣獲地圖…", 0);
+  useLoading(fetching, "展開城都釣點地圖…", 0);
+
+  const routes = useMemo(() => {
+    const records = data.catches.filter((c) => catchMarkerKey(c) !== null);
+    const byKey = new Map<
+      string,
+      {
+        key: string;
+        location: string;
+        latitude: number;
+        longitude: number;
+        count: number;
+      }
+    >();
+    for (const c of records) {
+      const key = catchMarkerKey(c)!;
+      const existing = byKey.get(key);
+      if (existing) existing.count += 1;
+      else
+        byKey.set(key, {
+          key,
+          location: c.location,
+          latitude: c.latitude!,
+          longitude: c.longitude!,
+          count: 1,
+        });
+    }
+    return [...byKey.values()].map((item, index) => ({
+      ...item,
+      routeCode: `ROUTE ${String(index + 1).padStart(2, "0")}`,
+    }));
+  }, [data.catches]);
 
   useEffect(() => {
     let disposed = false;
@@ -44,12 +89,12 @@ export default function CatchMap() {
         );
         const instance = new M.Map({
           container: host.current,
-          style: journalMapStyle(style, resolvedTheme !== "light"),
+          style: journalMapStyle(style, resolvedTheme === "dark"),
           center: [114.195, 22.305],
           zoom: 11,
           scrollZoom: false,
           locale: {
-            "Map.Title": "釣獲地點地圖",
+            "Map.Title": "城都釣點地圖",
             "NavigationControl.ZoomIn": "放大地圖",
             "NavigationControl.ZoomOut": "縮小地圖",
             "AttributionControl.ToggleAttribution": "地圖資料來源",
@@ -95,7 +140,7 @@ export default function CatchMap() {
           instance.fitBounds(bounds, { padding: 35, maxZoom: 13, duration: 0 });
         }
       } catch {
-        if (!disposed) setError("地圖未能載入；地點紀錄仍可在右側查看。");
+        if (!disposed) setError("地圖底圖暫時未能載入；釣點路線紀錄仍可在右側查看。");
       } finally {
         if (!disposed) setFetching(false);
       }
@@ -112,7 +157,8 @@ export default function CatchMap() {
   const records = sortCatches(
     data.catches.filter((c) => !selected || catchMarkerKey(c) === selected),
   );
-  const selectedLocation = selected ? records[0]?.location : undefined;
+  const selectedRoute = routes.find((r) => r.key === selected);
+  const selectedLocation = selectedRoute?.location || (selected ? records[0]?.location : undefined);
 
   const spotSummary = useMemo(() => {
     const bestLength = records.reduce(
@@ -125,11 +171,16 @@ export default function CatchMap() {
     }
     const topSpeciesId = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
     const topFish = data.species.find((s) => s.id === topSpeciesId);
+    const tide = nearestTideStatus(
+      selectedRoute?.latitude,
+      selectedRoute?.longitude,
+    );
     return {
       bestLength,
       topSpeciesName: topFish ? speciesName(topFish) : "—",
+      tide,
     };
-  }, [records, data.species]);
+  }, [records, data.species, selectedRoute]);
 
   useEffect(() => {
     host.current
@@ -145,28 +196,67 @@ export default function CatchMap() {
   return (
     <>
       <div className="fl-page-heading">
-        <span className="fl-eyebrow">SPOT ARCHIVE // MAP SPLIT VIEW</span>
-        <h1>釣獲地圖</h1>
+        <span className="fl-eyebrow">TOWN MAP // JOHTO ROUTES</span>
+        <h1>
+          城都釣點地圖<span className="fl-heading-count">{routes.length}</span>
+        </h1>
+        <p>點選路線標籤或地圖標記，即時查看該香港釣點嘅潮汐狀態與常出魚種。</p>
       </div>
       {error && <p className="fl-error">{error}</p>}
+
+      {routes.length > 0 && (
+        <div className="hgss-route-chips" role="group" aria-label="快捷切換釣點路線">
+          <button
+            type="button"
+            className={`hgss-route-chip${!selected ? " is-active" : ""}`}
+            onClick={() => setSelected("")}
+          >
+            <span>ALL · 全部路線</span>
+          </button>
+          {routes.map((route) => (
+            <button
+              key={route.key}
+              type="button"
+              className={`hgss-route-chip${selected === route.key ? " is-active" : ""}`}
+              onClick={() => {
+                setSelected(route.key);
+                map.current?.panTo([route.longitude, route.latitude]);
+              }}
+            >
+              <small>{route.routeCode}</small>
+              <span>{route.location}</span>
+              <small>({route.count})</small>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="fl-map-split">
         <div className="fl-map-panel">
           <div ref={host} className="fl-map" aria-label="釣獲地點地圖" />
           <p className="fl-map-note">
             <MapPin size={14} aria-hidden="true" />
-            點選地圖標記，右側即時篩選該釣點統計與漁獲紀錄。
+            點擊金色標記或上方 ROUTE 按鈕，即可篩選對應釣點嘅漁獲圖鑑！
           </p>
         </div>
 
-        <aside className="fl-map-sidebar" aria-label="釣點統計與紀錄">
+        <aside className="fl-map-sidebar" aria-label="釣點路線統計與紀錄">
           <div className="fl-section-header fl-map-results">
             <div>
+              {selectedRoute && (
+                <TypeBadge tone="gold" className="mb-1">
+                  {selectedRoute.routeCode}
+                </TypeBadge>
+              )}
               <h2>
-                {selectedLocation || (selected ? "此位置的漁獲" : "所有釣點漁獲")}
+                {selectedLocation
+                  ? selectedRoute
+                    ? `${selectedRoute.routeCode} · ${selectedLocation}`
+                    : selectedLocation
+                  : "全部釣點路線"}
               </h2>
               <span className="fl-result-count" aria-live="polite">
-                {records.length} 筆紀錄
+                {records.length} 筆冒險紀錄
               </span>
             </div>
             {selected && (
@@ -180,6 +270,18 @@ export default function CatchMap() {
             )}
           </div>
 
+          <RetroCard variant="ocean" className="mb-3 !p-3">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-bold">
+                <Waves size={14} aria-hidden="true" />
+                鄰近水道 · {spotSummary.tide.station.name}
+              </span>
+              <TypeBadge tone="water">
+                {spotSummary.tide.phase} {spotSummary.tide.tideMeters.toFixed(1)}m
+              </TypeBadge>
+            </div>
+          </RetroCard>
+
           {records.length > 0 && (
             <dl className="fl-spot-stats">
               <div>
@@ -187,7 +289,7 @@ export default function CatchMap() {
                 <dd>{spotSummary.topSpeciesName}</dd>
               </div>
               <div>
-                <dt>最長紀錄</dt>
+                <dt>最長 PB</dt>
                 <dd>
                   {spotSummary.bestLength ? `${spotSummary.bestLength} cm` : "—"}
                 </dd>
@@ -199,7 +301,7 @@ export default function CatchMap() {
             <CatchRows catches={records} species={data.species} view="compact" />
             {!records.length && (
               <div className="fl-empty">
-                未有地點紀錄。新增漁獲時填寫座標，就會喺地圖出現。
+                暫時未有標記座標嘅釣點。下次「收竿紀錄」揀選地點座標，就會自動登錄成城都路線！
               </div>
             )}
           </div>

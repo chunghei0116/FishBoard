@@ -11,9 +11,9 @@ export function JournalTheme({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider
       attribute="data-theme"
-      defaultTheme="dark"
+      defaultTheme="light"
       enableSystem={false}
-      storageKey="fishlog-theme"
+      storageKey="fishlog-hgss-theme"
       disableTransitionOnChange
     >
       {children}
@@ -28,22 +28,23 @@ export function ThemeSwitch() {
     clientSnapshot,
     serverSnapshot,
   );
-  const dark = mounted && resolvedTheme === "dark";
+  const silver = mounted && resolvedTheme === "dark";
   return (
     <button
       type="button"
       className="fl-theme-toggle"
       role="switch"
-      aria-checked={dark}
-      aria-label="深色模式"
-      title={dark ? "切換淺色模式" : "切換深色模式"}
-      onClick={() => setTheme(dark ? "light" : "dark")}
+      aria-checked={silver}
+      aria-label={silver ? "魂銀主題（點擊切換心金）" : "心金主題（點擊切換魂銀）"}
+      title={silver ? "切換心金暖金主題 (HeartGold)" : "切換魂銀夜藍主題 (SoulSilver)"}
+      onClick={() => setTheme(silver ? "light" : "dark")}
     >
-      {dark ? (
-        <Sun size={16} strokeWidth={1.9} aria-hidden="true" />
+      {silver ? (
+        <Moon size={15} strokeWidth={2} aria-hidden="true" />
       ) : (
-        <Moon size={16} strokeWidth={1.9} aria-hidden="true" />
+        <Sun size={15} strokeWidth={2} aria-hidden="true" />
       )}
+      <span>{silver ? "魂銀" : "心金"}</span>
     </button>
   );
 }

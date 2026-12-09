@@ -1,11 +1,12 @@
 "use client";
 import { useLoading } from "./loading-dialog";
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 import { Download, FileSpreadsheet, LogOut, Moon, Sun, Waves } from "lucide-react";
 import { useFishLog } from "./provider";
 import { speciesName } from "@/lib/fish-log";
+import { HpProgressBar, TypeBadge, computeTrainerStats } from "./hgss-ui";
 import Gear from "./gear";
 
 const subscribe = () => () => {};
@@ -27,9 +28,12 @@ export default function Settings() {
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  useLoading(busy, user ? "登出中…" : "登入中…", 2);
-  const speciesCount = new Set(data.catches.map((c) => c.speciesId)).size;
-  const bestLength = data.catches.reduce((m, c) => Math.max(m, c.length ?? 0), 0);
+  useLoading(busy, user ? "正在安全登出…" : "正在登入釣手帳戶…", 2);
+
+  const trainer = useMemo(
+    () => computeTrainerStats(data.catches, data.species),
+    [data.catches, data.species],
+  );
 
   async function account() {
     setBusy(true);
@@ -102,91 +106,108 @@ export default function Settings() {
 
   return (
     <div className="fl-settings fl-angler-profile">
-      {/* Flighty Passport-Inspired Angler License */}
+      {/* HGSS Trainer Card (釣手名片證) */}
       <section className="fl-fishing-license fl-passport-card" aria-labelledby="license-title">
         <header className="fl-license-header">
-          <h1 id="license-title">釣魚證 // ANGLER PASSPORT</h1>
-          <span>
+          <h1 id="license-title">釣手名片 // TRAINER CARD</h1>
+          <span className="inline-flex items-center gap-2">
+            <TypeBadge tone="silver">Lv.{trainer.level}</TypeBadge>
             <Waves size={15} aria-hidden="true" />
-            HK WATERS
+            JOHTO · HK
           </span>
         </header>
         <div className="fl-license-body">
           <div className="fl-license-portrait">
             <Image
               src="/images/angler-avatar.png"
-              alt="戴著藍色帽子的可愛卡通男性釣手"
+              alt="戴著藍色帽子的釣手頭像"
               width={360}
               height={360}
               priority
             />
           </div>
           <div className="fl-license-holder">
-            <span className="fl-license-label">LICENSED ANGLER</span>
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <span className="fl-license-label">{trainer.rankTitle}</span>
+              <TypeBadge tone="gold">
+                {mounted && resolvedTheme === "dark" ? "SOULSILVER" : "HEARTGOLD"}
+              </TypeBadge>
+            </div>
             <h2>{user?.displayName || "釣魚日誌會員"}</h2>
             <div className="fl-license-stats fl-passport-stats">
               <div>
-                <strong>{speciesCount}</strong>
-                <span>已解鎖魚種</span>
+                <strong>{trainer.speciesCount}</strong>
+                <span>已解鎖圖鑑</span>
               </div>
               <div>
-                <strong>{data.catches.length}</strong>
-                <span>總漁獲數</span>
+                <strong>{trainer.totalCatches}</strong>
+                <span>總釣獲數</span>
               </div>
               <div>
-                <strong>{bestLength ? `${bestLength}` : "—"}</strong>
-                <span>最長 PB (cm)</span>
+                <strong>{trainer.bestLength ? `${trainer.bestLength}` : "—"}</strong>
+                <span>最大 PB (cm)</span>
               </div>
+            </div>
+            <div className="mt-3">
+              <HpProgressBar
+                value={Math.max(10, trainer.expPct)}
+                tag="EXP"
+                tone="gold"
+                label={`常去釣點：${trainer.topSpot}`}
+                valueText={`${trainer.expInLevel}/${trainer.expNext}`}
+              />
             </div>
           </div>
         </div>
         <footer className="fl-license-footer">
-          <span>22°18&apos;N · 114°11&apos;E · HONG KONG</span>
-          <span>PRIVATE TELEMETRY LOG</span>
+          <span>22°18&apos;N · 114°11&apos;E · HONG KONG WATERS</span>
+          <span>POKÉGEAR SAVE DATA</span>
         </footer>
       </section>
 
+      {/* Tackle Box / Bag */}
       <section
         id="loadout"
         className="fl-profile-loadout"
-        aria-label="裝備配置"
+        aria-label="道具箱與裝備配置"
       >
         <Gear embedded />
       </section>
 
+      {/* HGSS Theme & Save Data Settings */}
       <section
         className="fl-profile-preferences"
         aria-labelledby="preferences-title"
       >
-        <h2 id="preferences-title">設定與資料</h2>
+        <h2 id="preferences-title">卡帶版本設定與存檔備份</h2>
         <div className="fl-preference-row fl-preference-theme">
           <div>
-            <span>外觀主題</span>
-            <small>預設深海微光深色模式，可隨時切換日間毛玻璃</small>
+            <span>卡帶配色主題</span>
+            <small>隨時切換《心金 HeartGold》暖金復古或《魂銀 SoulSilver》夜藍配色</small>
           </div>
           <div className="fl-theme-options" role="group" aria-label="外觀主題">
+            <button
+              type="button"
+              aria-pressed={mounted && resolvedTheme !== "dark"}
+              onClick={() => setTheme("light")}
+            >
+              <Sun size={15} aria-hidden="true" />
+              心金 HeartGold
+            </button>
             <button
               type="button"
               aria-pressed={mounted && resolvedTheme === "dark"}
               onClick={() => setTheme("dark")}
             >
               <Moon size={15} aria-hidden="true" />
-              深海微光
-            </button>
-            <button
-              type="button"
-              aria-pressed={mounted && resolvedTheme === "light"}
-              onClick={() => setTheme("light")}
-            >
-              <Sun size={15} aria-hidden="true" />
-              日間淺色
+              魂銀 SoulSilver
             </button>
           </div>
         </div>
         <div className="fl-preference-row">
           <div>
-            <span>紀錄備份</span>
-            <small>匯出完整 JSON 備份或試算表用 CSV 檔案</small>
+            <span>冒險存檔備份</span>
+            <small>匯出完整 JSON 備份或試算表專用 CSV 紀錄檔</small>
           </div>
           <div className="fl-export-actions">
             <button
@@ -209,8 +230,8 @@ export default function Settings() {
         </div>
         <div className="fl-preference-row fl-preference-account">
           <div>
-            <span>帳戶</span>
-            <small>{user?.email || "私人日誌"}</small>
+            <span>訓練家帳戶</span>
+            <small>{user?.email || "私人釣魚日誌"}</small>
           </div>
           <button
             type="button"
@@ -219,7 +240,7 @@ export default function Settings() {
             disabled={busy || !config?.firebase}
           >
             <LogOut size={15} aria-hidden="true" />
-            {busy ? "連接中…" : user ? "登出" : "Google 登入"}
+            {busy ? "連接中…" : user ? "登出帳戶" : "Google 登入"}
           </button>
         </div>
         {error && (

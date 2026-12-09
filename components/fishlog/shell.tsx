@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  Settings,
+  Backpack,
   Waves,
   BookOpen,
   MapPin,
@@ -25,22 +25,22 @@ import Landing from "./landing";
 const AddCatch = dynamic(() => import("./add-catch"), { ssr: false });
 
 export const FISHLOG_NAV_ITEMS = [
-  { href: "/", label: "香港水域", Icon: Waves },
-  { href: "/journal", label: "漁獲日誌", Icon: NotebookPen },
-  { href: "/collection", label: "魚種圖鑑", Icon: BookOpen },
-  { href: "/map", label: "釣獲地圖", Icon: MapPin },
-  { href: "/settings", label: "設定與裝備", Icon: Settings },
+  { href: "/", label: "城都水域", Icon: Waves },
+  { href: "/journal", label: "漁獲紀錄", Icon: NotebookPen },
+  { href: "/collection", label: "魚類圖鑑", Icon: BookOpen },
+  { href: "/map", label: "釣點地圖", Icon: MapPin },
+  { href: "/settings", label: "道具箱", Icon: Backpack },
 ];
 
 function Brand() {
   return (
-    <Link href="/" className="fl-brand" aria-label="Fishboard 香港水域首頁">
+    <Link href="/" className="fl-brand" aria-label="Fishboard 心金釣魚日誌首頁">
       <span className="fl-brand-mark">
-        <Fish size={16} strokeWidth={1.9} aria-hidden="true" />
+        <Fish size={17} strokeWidth={2.2} aria-hidden="true" />
       </span>
       <span>
-        <b>Fishboard</b>
-        <small>HK WATERS</small>
+        <b>FISHBOARD</b>
+        <small>JOHTO ANGLER</small>
       </span>
     </Link>
   );
@@ -62,6 +62,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       ? "/journal"
       : path;
   const speciesCount = new Set(data.catches.map((c) => c.speciesId)).size;
+  const trainerLevel = Math.min(
+    99,
+    Math.max(1, Math.floor((data.catches.length * 100 + speciesCount * 150) / 250) + 1),
+  );
 
   useEffect(() => {
     const scroller = contentPath ? document.querySelector<HTMLElement>(".island-popup-body") : null;
@@ -132,7 +136,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             />
           )}
           {mode !== "desktop" && (
-            <Icon size={mode === "mobile" ? 19 : 16} strokeWidth={1.8} aria-hidden="true" />
+            <Icon size={mode === "mobile" ? 18 : 16} strokeWidth={2} aria-hidden="true" />
           )}
           <span>{label}</span>
           {mode !== "mobile" && href === "/collection" && speciesCount > 0 && (
@@ -171,7 +175,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               aria-controls="fl-burger-drawer"
               onClick={() => setMenuOpen((prev) => !prev)}
             >
-              {menuOpen ? <X size={18} strokeWidth={1.9} /> : <Menu size={18} strokeWidth={1.9} />}
+              {menuOpen ? <X size={18} strokeWidth={2.2} /> : <Menu size={18} strokeWidth={2.2} />}
             </button>
             <Brand />
             <nav className="fl-desktop-nav" aria-label="主要導覽">
@@ -185,8 +189,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               className="fl-primary fl-desktop-add"
               onClick={() => setAdding(true)}
             >
-              <Plus size={15} strokeWidth={2.2} />
-              新增漁獲
+              <Plus size={15} strokeWidth={2.4} />
+              收竿紀錄
             </button>
           </div>
         </header>
@@ -203,7 +207,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           id="fl-burger-drawer"
           className="fl-sidebar fl-drawer"
           data-open={menuOpen ? "true" : "false"}
-          aria-label="功能選單"
+          aria-label="城都選單"
         >
           <div className="fl-drawer-head">
             <Brand />
@@ -213,10 +217,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               aria-label="關閉選單"
               onClick={() => setMenuOpen(false)}
             >
-              <X size={17} strokeWidth={1.9} />
+              <X size={17} strokeWidth={2.2} />
             </button>
           </div>
-          <p className="fl-sidebar-label">NAVIGATION</p>
+          <p className="fl-sidebar-label">JOHTO MENU</p>
           <nav aria-label="側欄主要導覽">{navLinks("drawer")}</nav>
           <div className="fl-drawer-actions">
             <button
@@ -227,16 +231,18 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 setAdding(true);
               }}
             >
-              <Plus size={15} strokeWidth={2.2} />
+              <Plus size={15} strokeWidth={2.4} />
               新增漁獲
             </button>
           </div>
           <div className="fl-sidebar-note">
-            <b>{user.displayName || "釣魚日誌會員"}</b>
-            <p>{user.email || "私人日誌帳戶"}</p>
+            <b>
+              {user.displayName || "釣手會員"} · Lv.{trainerLevel}
+            </b>
+            <p>{user.email || "私人釣魚日誌帳戶"}</p>
             <div className="fl-sidebar-meta">
               <span><strong>{data.catches.length}</strong>漁獲</span>
-              <span><strong>{speciesCount}</strong>魚種</span>
+              <span><strong>{speciesCount}</strong>圖鑑</span>
             </div>
           </div>
         </aside>
@@ -246,7 +252,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <p className="fl-error" role="alert">
               {error}{" "}
               <Link href="/settings">
-                登入設定 <ArrowUpRight size={14} />
+                道具箱與登入設定 <ArrowUpRight size={14} />
               </Link>
             </p>
           )}
@@ -271,7 +277,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           onFocus={() => setScrollVisibility({ path, hidden: false })}
           onClick={() => setAdding(true)}
         >
-          <Plus size={22} strokeWidth={2} aria-hidden="true" />
+          <Plus size={22} strokeWidth={2.4} aria-hidden="true" />
         </motion.button>
         <nav className="fl-mobile-nav" aria-label="手機主要導覽">
           {navLinks("mobile")}
