@@ -54,3 +54,12 @@ test("normalized new images and demo sprites are not flipped again", () => {
   const html = renderToStaticMarkup(createElement(PixelFish, { species }));
   assert.ok(html.includes("scale(1, 1)"));
 });
+test("enamel pin nameplate renders bold typewriter plaque hugging the fish belly when enabled", () => {
+  const html = renderToStaticMarkup(
+    createElement(PixelFish, { species, showNameplate: true, size: "hero" }),
+  );
+  assert.ok(html.includes("fl-pin-badge"));
+  assert.ok(html.includes("fl-pin-hero"));
+  assert.ok(html.includes("fl-pin-plaque"));
+  assert.ok(html.includes(species.chineseName));
+});

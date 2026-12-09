@@ -1,7 +1,13 @@
+@import url("https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Noto+Serif+TC:wght@700;900&display=swap");
+
 /* ==========================================================================
    Fishboard Minimal — Mobile-First Apple Journal / Things 3 Stylesheet
    Clean whitespace, 1px hairline borders, tabular numerals, zero noise.
    ========================================================================== */
+
+:root {
+  --fl-typewriter: "Courier Prime", "American Typewriter", "Noto Serif TC", "Songti TC", "Courier New", ui-monospace, monospace;
+}
 
 .fl-skip-link {
   position: fixed;
@@ -715,7 +721,7 @@
   text-overflow: ellipsis;
 }
 
-/* Pixel fish helper */
+/* Pixel fish & Die-Cut Hard-Enamel Lapel Pin Badge with Belly Typewriter Nameplate */
 .fl-pixel {
   display: block;
   object-fit: contain;
@@ -729,6 +735,62 @@
   background-size: 300% 200%;
   background-position: var(--sprite-x, 0%) var(--sprite-y, 0%);
   background-repeat: no-repeat;
+}
+
+.fl-pin-badge {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  filter: drop-shadow(0 3px 5px rgba(17, 24, 39, 0.2));
+  user-select: none;
+}
+
+.fl-pin-fish {
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+/* Bold Typewriter Enamel Nameplate — Hugging & Overlapping the Fish's Belly (腩位) */
+.fl-pin-plaque {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  max-width: 96%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--fl-typewriter);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.08;
+  color: #181C24;
+  background: linear-gradient(180deg, #FFFDF8 0%, #F1E9DA 100%);
+  border: 2.5px solid #1E242D;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(200, 164, 100, 0.85),
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 2px 4px rgba(17, 24, 39, 0.22);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.fl-pin-card .fl-pin-plaque {
+  margin-top: -15px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.fl-pin-hero .fl-pin-plaque {
+  margin-top: -24px;
+  padding: 6px 18px;
+  font-size: 19px;
+  border-width: 3px;
+  border-radius: 9px;
 }
 
 /* Empty & Loading States */
@@ -1723,7 +1785,7 @@
 }
 
 .fl-species-stage {
-  height: 86px;
+  height: 106px;
   display: grid;
   place-items: center;
   margin-bottom: 10px;
@@ -1731,7 +1793,7 @@
 
 .fl-species-stage .fl-pixel {
   max-width: 100%;
-  max-height: 80px;
+  max-height: 84px;
   width: auto;
   height: auto;
 }

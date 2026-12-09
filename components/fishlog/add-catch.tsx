@@ -56,7 +56,7 @@ async function resizeForAi(
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(Error("未能縮小參考相片"))),
       mime,
-      mime === "image/jpeg" ? 0.85 : undefined,
+      mime === "image/jpeg" ? 0.9 : undefined,
     ),
   );
   return new File([blob], filename, { type: mime });
@@ -200,7 +200,7 @@ export default function AddCatch({
     try {
       const payloadPhoto =
         typeof createImageBitmap === "function"
-          ? await resizeForAi(sourcePhoto, 768, "image/jpeg", "identify.jpg").catch(
+          ? await resizeForAi(sourcePhoto, 1024, "image/jpeg", "identify.jpg").catch(
               () => sourcePhoto,
             )
           : sourcePhoto;

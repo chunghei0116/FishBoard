@@ -29,6 +29,7 @@ const identifySource = (
 
 const {
   FISH_IDENTIFY_MODEL,
+  buildIdentifyPrompt,
   parseIdentifyResponse,
   validatePhotoFile,
   identifyFish,
@@ -222,4 +223,21 @@ test("createIdentifyThrottle enforces per-user limit and resets after window", (
   assert.doesNotThrow(() => check("user-b"));
   clock += 60_001;
   assert.doesNotThrow(() => check("user-a"));
+});
+
+test("buildIdentifyPrompt prioritizes Hong Kong species taxonomy and user logbook catalog", () => {
+  const prompt = buildIdentifyPrompt([
+    {
+      id: "custom",
+      chineseName: "白立",
+      englishName: "Goldlined Seabream",
+      scientificName: "Rhabdosargus sarba",
+    },
+  ]);
+  assert.ok(prompt.includes("黃腳鱲"));
+  assert.ok(prompt.includes("黑沙立"));
+  assert.ok(prompt.includes("石狗公"));
+  assert.ok(prompt.includes("細鱗"));
+  assert.ok(prompt.includes("打鐵婆"));
+  assert.ok(prompt.includes("白立 / Goldlined Seabream / Rhabdosargus sarba"));
 });
