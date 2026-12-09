@@ -3,9 +3,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
+  Bookmark,
   ChevronLeft,
   ChevronRight,
-  Download,
   Search,
   Sparkles,
   Camera,
@@ -125,7 +125,7 @@ export function Collection() {
         {visibleSpecies.map((fish) => (
           <Link className="fl-species-card" key={fish.id} href={`/species/${fish.id}`}>
             <div className="fl-species-stage">
-              <PixelFish species={fish} showNameplate size="card" />
+              <PixelFish species={fish} />
             </div>
             <h2>{speciesName(fish)}</h2>
             <p className="fl-species-sub">{fish.totalCaught} 條</p>
@@ -155,7 +155,6 @@ export function Collection() {
    ========================================================================== */
 export function SpeciesDetail({ id }: { id: string }) {
   const { data, loading } = useFishLog();
-  const [exporting, setExporting] = useState(false);
   const fish = summarizeSpecies(data.species, data.catches).find(
     (s) => s.id === id,
   );
@@ -170,19 +169,6 @@ export function SpeciesDetail({ id }: { id: string }) {
     0,
   );
   const maxLength = fish.bestLength ?? 0;
-
-  async function handleDownloadPin() {
-    if (!fish || exporting) return;
-    setExporting(true);
-    try {
-      const { downloadEnamelPinPng } = await import("@/lib/badge-compositor");
-      await downloadEnamelPinPng(fish);
-    } catch {
-      /* Ignore export cancellation or cross-origin failure gracefully */
-    } finally {
-      setExporting(false);
-    }
-  }
 
   return (
     <div>
@@ -199,21 +185,13 @@ export function SpeciesDetail({ id }: { id: string }) {
             </span>
           )}
         </div>
-        <button
-          type="button"
-          className="fl-bar-action flex items-center justify-end gap-1"
-          disabled={exporting}
-          aria-label="下載襟章 PNG"
-          title="下載襟章圖片"
-          onClick={() => void handleDownloadPin()}
-        >
-          <Download size={16} strokeWidth={1.9} aria-hidden="true" />
-          <span>{exporting ? "匯出…" : "襟章"}</span>
-        </button>
+        <span className="fl-bar-action flex items-center justify-end" aria-hidden="true">
+          <Bookmark size={18} strokeWidth={1.8} />
+        </span>
       </header>
 
       <div className="fl-species-hero-card">
-        <PixelFish species={fish} showNameplate size="hero" />
+        <PixelFish species={fish} />
       </div>
 
       <div className="fl-species-stat-grid">
@@ -324,7 +302,7 @@ export function CatchDetail({ id }: { id: string }) {
               <img src={record.photo} alt={`${speciesName(fish)}原始魚相`} />
             ) : (
               <div className="fl-original-empty">
-                <PixelFish species={fish} showNameplate size="hero" />
+                <PixelFish species={fish} />
               </div>
             )}
           </figure>

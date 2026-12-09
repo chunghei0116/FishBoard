@@ -4,22 +4,22 @@ import type { Species } from "@/data/types";
 export default function PixelFish({
   species,
   className = "",
-  showNameplate = false,
-  size = "card",
+  showBadgeLabel = false,
+  badgeLabel,
 }: {
   species: Species;
   className?: string;
-  showNameplate?: boolean;
-  size?: "card" | "hero";
+  showBadgeLabel?: boolean;
+  badgeLabel?: string;
 }) {
   const transform = `scale(${species.pixelFacing === "right" ? -1 : 1}, ${species.pixelInverted ? -1 : 1})`;
-  const label = species.chineseName || species.englishName;
+  const label = badgeLabel ?? (species.chineseName || species.englishName);
 
-  const visual =
+  const graphic =
     species.sprite !== undefined ? (
       <span
         aria-hidden="true"
-        className={`fl-pixel fl-sprite ${className}`.trim()}
+        className={"fl-pixel fl-sprite " + className}
         style={
           {
             transform,
@@ -31,7 +31,7 @@ export default function PixelFish({
       />
     ) : (
       <img
-        className={`fl-pixel ${className}`.trim()}
+        className={`fl-pixel fl-enamel-pin ${className}`.trim()}
         style={{ transform }}
         src={species.pixelImage}
         alt=""
@@ -39,14 +39,12 @@ export default function PixelFish({
       />
     );
 
-  if (!showNameplate || !label) return visual;
+  if (!showBadgeLabel) return graphic;
 
   return (
-    <span className={`fl-pin-badge fl-pin-${size}`}>
-      <span className="fl-pin-fish">{visual}</span>
-      <span className="fl-pin-plaque" aria-hidden="true">
-        {label}
-      </span>
-    </span>
+    <figure className="fl-fish-pin-badge">
+      <div className="fl-fish-pin-art">{graphic}</div>
+      <figcaption className="fl-fish-pin-label">{label}</figcaption>
+    </figure>
   );
 }
