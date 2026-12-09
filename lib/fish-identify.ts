@@ -10,6 +10,9 @@ export type FishIdentifyCandidate = {
   matchedSpeciesId: string | null;
 };
 
+export type FishHeadDirection = "left" | "right" | "up" | "down";
+export type FishBackSide = "top" | "bottom" | "left" | "right";
+
 export type FishIdentifyResult = {
   isFish: boolean;
   matchedSpeciesId: string | null;
@@ -17,11 +20,48 @@ export type FishIdentifyResult = {
   englishName: string;
   scientificName: string;
   confidence: "high" | "medium" | "low";
+  headDirection: FishHeadDirection | null;
+  backSide: FishBackSide | null;
   estimatedLengthCm: number | null;
   estimatedWeightKg: number | null;
   notes: string;
   candidates: FishIdentifyCandidate[];
 };
+
+export type ReferenceTransform = {
+  rotateDeg: 0 | 90 | -90;
+  flipX: boolean;
+  flipY: boolean;
+};
+
+/**
+ * Computes the exact rotation/flip needed to turn a reference fish photo
+ * into a level horizontal LEFT-facing, dorsal-UP orientation before sending to Flux.
+ */
+export function resolveHorizontalLeftTransform(
+  headDirection: FishHeadDirection | null | undefined,
+  backSide: FishBackSide | null | undefined,
+): ReferenceTransform {
+  if (headDirection === "up") {
+    return {
+      rotateDeg: -90,
+      flipX: false,
+      flipY: backSide === "left",
+    };
+  }
+  if (headDirection === "down") {
+    return {
+      rotateDeg: 90,
+      flipX: false,
+      flipY: backSide === "right",
+    };
+  }
+  return {
+    rotateDeg: 0,
+    flipX: headDirection === "right",
+    flipY: backSide === "bottom",
+  };
+}
 
 type ExistingSpeciesRef = Pick<
   Species,
@@ -100,6 +140,8 @@ export function buildIdentifyPrompt(existingSpecies: ExistingSpeciesRef[] = []) 
     '  "englishName": "Common English name",',
     '  "scientificName": "Latin binomial name",',
     '  "confidence": "high" | "medium" | "low",',
+    '  "headDirection": "left" | "right" | "up" | "down" (which edge of the photo the fish head/mouth/eye points toward),',
+    '  "backSide": "top" | "bottom" | "left" | "right" (which side of the fish body its dorsal fin/back faces in the photo),',
     '  "estimatedLengthCm": number or null (ONLY if a ruler/measuring tape is visible in photo; otherwise null),',
     '  "estimatedWeightKg": number or null (ONLY if a weighing scale reading is visible; otherwise null),',
     '  "notes": "一句香港繁體中文辨識依據（指出魚鰭顏色、斑紋或體型特徵，35字以內）",',
@@ -188,6 +230,30 @@ export function parseIdentifyResponse(
     parsed.confidence === "low"
       ? parsed.confidence
       : "medium";
+  const rawHead =
+    typeof parsed.headDirection === "string"
+      ? parsed.headDirection.trim().toLowerCase()
+      : "";
+  const headDirection: FishHeadDirection | null =
+    isFish &&
+    (rawHead === "left" ||
+      rawHead === "right" ||
+      rawHead === "up" ||
+      rawHead === "down")
+      ? rawHead
+      : null;
+  const rawBack =
+    typeof parsed.backSide === "string"
+      ? parsed.backSide.trim().toLowerCase()
+      : "";
+  const backSide: FishBackSide | null =
+    isFish &&
+    (rawBack === "top" ||
+      rawBack === "bottom" ||
+      rawBack === "left" ||
+      rawBack === "right")
+      ? rawBack
+      : null;
   const estimatedLengthCm = isFish
     ? cleanPositiveNumber(parsed.estimatedLengthCm, 1, 1000)
     : null;
@@ -249,6 +315,8 @@ export function parseIdentifyResponse(
     englishName,
     scientificName,
     confidence,
+    headDirection,
+    backSide,
     estimatedLengthCm,
     estimatedWeightKg,
     notes,

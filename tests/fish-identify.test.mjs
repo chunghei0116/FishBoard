@@ -30,6 +30,7 @@ const identifySource = (
 const {
   FISH_IDENTIFY_MODEL,
   buildIdentifyPrompt,
+  resolveHorizontalLeftTransform,
   parseIdentifyResponse,
   validatePhotoFile,
   identifyFish,
@@ -240,4 +241,38 @@ test("buildIdentifyPrompt prioritizes Hong Kong species taxonomy and user logboo
   assert.ok(prompt.includes("細鱗"));
   assert.ok(prompt.includes("打鐵婆"));
   assert.ok(prompt.includes("白立 / Goldlined Seabream / Rhabdosargus sarba"));
+});
+
+test("resolveHorizontalLeftTransform rotates vertical and right-facing fish into horizontal left-facing upright pose", () => {
+  function apply(t, [x, y]) {
+    let rx = x;
+    let ry = y;
+    if (t.rotateDeg === -90) {
+      rx = y;
+      ry = -x;
+    } else if (t.rotateDeg === 90) {
+      rx = -y;
+      ry = x;
+    }
+    if (t.flipX) rx = -rx;
+    if (t.flipY) ry = -ry;
+    return [rx || 0, ry || 0];
+  }
+
+  const cases = [
+    { head: "left", back: "top", hVec: [-1, 0], bVec: [0, -1] },
+    { head: "right", back: "top", hVec: [1, 0], bVec: [0, -1] },
+    { head: "left", back: "bottom", hVec: [-1, 0], bVec: [0, 1] },
+    { head: "right", back: "bottom", hVec: [1, 0], bVec: [0, 1] },
+    { head: "up", back: "right", hVec: [0, -1], bVec: [1, 0] },
+    { head: "up", back: "left", hVec: [0, -1], bVec: [-1, 0] },
+    { head: "down", back: "left", hVec: [0, 1], bVec: [-1, 0] },
+    { head: "down", back: "right", hVec: [0, 1], bVec: [1, 0] },
+  ];
+
+  for (const c of cases) {
+    const t = resolveHorizontalLeftTransform(c.head, c.back);
+    assert.deepEqual(apply(t, c.hVec), [-1, 0], `${c.head}/${c.back} head -> left`);
+    assert.deepEqual(apply(t, c.bVec), [0, -1], `${c.head}/${c.back} back -> top`);
+  }
 });

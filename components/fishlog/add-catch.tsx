@@ -21,6 +21,8 @@ import {
 import { preparePhoto } from "@/lib/photo-upload";
 import type { Catch, Dataset } from "@/data/types";
 import type {
+  FishBackSide,
+  FishHeadDirection,
   FishIdentifyCandidate,
   FishIdentifyResult,
 } from "@/lib/fish-identify";
@@ -39,19 +41,45 @@ async function resizeForAi(
   maxSide: number,
   mime: "image/png" | "image/jpeg",
   filename: string,
+  orientation?: {
+    headDirection?: FishHeadDirection | null;
+    backSide?: FishBackSide | null;
+  },
 ) {
   const image = await createImageBitmap(file);
   const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+  const sw = Math.max(1, Math.floor(image.width * scale));
+  const sh = Math.max(1, Math.floor(image.height * scale));
+  const head = orientation?.headDirection ?? null;
+  const back = orientation?.backSide ?? null;
+  const isVertical = head === "up" || head === "down";
+
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.floor(image.width * scale));
-  canvas.height = Math.max(1, Math.floor(image.height * scale));
+  canvas.width = isVertical ? sh : sw;
+  canvas.height = isVertical ? sw : sh;
   const context = canvas.getContext("2d");
   if (!context) {
     image.close();
     throw Error("未能準備 AI 參考相片");
   }
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  context.save();
+  context.translate(canvas.width / 2, canvas.height / 2);
+  if (head === "up") {
+    if (back === "left") context.scale(1, -1);
+    context.rotate(-Math.PI / 2);
+  } else if (head === "down") {
+    if (back === "right") context.scale(1, -1);
+    context.rotate(Math.PI / 2);
+  } else {
+    const flipX = head === "right" ? -1 : 1;
+    const flipY = back === "bottom" ? -1 : 1;
+    if (flipX !== 1 || flipY !== 1) context.scale(flipX, flipY);
+  }
+  context.drawImage(image, -sw / 2, -sh / 2, sw, sh);
+  context.restore();
   image.close();
+
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(Error("未能縮小參考相片"))),
@@ -392,7 +420,10 @@ export default function AddCatch({
       if (isNew && photo) {
         form.set(
           "reference",
-          await resizeForAi(photo, 511, "image/png", "reference.png"),
+          await resizeForAi(photo, 511, "image/png", "reference.png", {
+            headDirection: aiResult?.headDirection,
+            backSide: aiResult?.backSide,
+          }),
         );
       }
       const r = await fetch("/api/fishlog", { method: "POST", body: form });
