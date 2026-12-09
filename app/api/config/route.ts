@@ -1,4 +1,9 @@
-import { settings, firebaseReady, generationConfigured } from "@/lib/fishlog-env";
+import {
+  settings,
+  firebaseReady,
+  generationConfigured,
+  workersAiConfigured,
+} from "@/lib/fishlog-env";
 import { cloudinaryConfigured } from "@/lib/cloudinary";
 export async function GET() {
   const e = settings();
@@ -16,6 +21,7 @@ export async function GET() {
       databaseReady: !!(e.FIREBASE_CLIENT_EMAIL && e.FIREBASE_PRIVATE_KEY),
       generationReady:
         cloudinaryConfigured(e) && generationConfigured(e),
+      identificationReady: workersAiConfigured(e),
     },
     { headers: { "Cache-Control": "no-store" } },
   );

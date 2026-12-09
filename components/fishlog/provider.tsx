@@ -39,6 +39,7 @@ type Config = {
   storageReady: boolean;
   databaseReady: boolean;
   generationReady: boolean;
+  identificationReady?: boolean;
 };
 type Context = {
   data: Dataset;

@@ -14,10 +14,14 @@ export type FishlogEnv = CloudinaryEnv & {
   CLOUDFLARE_AI_TOKEN?: string;
   AI?: Ai;
 };
-export function generationConfigured(e: FishlogEnv) {
-  return e.GENERATION_ENABLED === "true" && !!(
-    e.AI || (e.CLOUDFLARE_AI_TOKEN && /^[a-f0-9]{32}$/.test(e.CLOUDFLARE_ACCOUNT_ID || ""))
+export function workersAiConfigured(e: FishlogEnv) {
+  return !!(
+    e.AI ||
+    (e.CLOUDFLARE_AI_TOKEN && /^[a-f0-9]{32}$/.test(e.CLOUDFLARE_ACCOUNT_ID || ""))
   );
+}
+export function generationConfigured(e: FishlogEnv) {
+  return e.GENERATION_ENABLED === "true" && workersAiConfigured(e);
 }
 export function settings() {
   return env as unknown as FishlogEnv;
