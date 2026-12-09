@@ -118,6 +118,17 @@ export async function inspectFishOrientation(
     inverted: label.endsWith("_INVERTED"),
   };
 }
+export const FISH_GENERATION_PROMPT = [
+  "Create a crisp Japanese 16-bit pixel art encyclopedia sprite of ONLY the fish species shown in the reference photograph.",
+  "IGNORE the camera angle, tilt, or hanging pose of the reference photograph: completely rotate, straighten, and re-pose the fish into a perfectly level, flat horizontal (0-degree) full side-profile swimming posture, even if the fish in the reference photo is hanging vertically (head up or head down), tilted diagonally, curved, upside-down, or facing right.",
+  "Strict orientation rules: the fish's head, mouth, and eye MUST be on the LEFT side pointing straight left; the tail fin MUST be on the RIGHT side pointing straight right; the dorsal fin and back MUST be on the TOP; the belly and pelvic/anal fins MUST be on the BOTTOM.",
+  "Never output a vertical, diagonal, curved, upside-down, or right-facing fish.",
+  "Accurately preserve the fish species' silhouette, fin shapes, body markings, spots, stripes, and natural colors from the photo.",
+  "Authentic 16-bit Japanese pixel art style with large hard pixel blocks, clean crisp outlines, restricted color palette, and zero blur.",
+  "Remove all hands, fingers, lip grips, hooks, fishing lines, rulers, people, text, and drop shadows.",
+  "Place the single centered horizontal fish on one perfectly flat solid pure magenta background RGB(255,0,255) with no gradient or shading, for chroma-key cutout. Keep generous magenta margin around all fins, nose, and tail away from the canvas edges.",
+].join(" ");
+
 export async function generateFish(reference: File) {
   const e = settings();
   if (!generationConfigured(e))
@@ -128,10 +139,7 @@ export async function generateFish(reference: File) {
   form.set("input_image_0", reference);
   form.set("width", "1024");
   form.set("height", "1024");
-  form.set(
-    "prompt",
-    "Redraw ONLY the fish in the reference photograph as crisp Japanese 16-bit pixel art. Preserve species silhouette, all fins, body markings and natural colors. Exactly ONE upright horizontal fish, strict side profile. Its eye, mouth and head MUST be on the LEFT side of the canvas, and its tail MUST be on the RIGHT side. Dorsal fin on top, belly below. Mirror the reference fish if necessary; never copy a right-facing or upside-down orientation. Restricted palette and large hard pixel blocks. Remove hands, people, rods, hooks, text and shadows. Background must be one perfectly flat solid pure magenta RGB(255,0,255), with no gradient, for chroma-key cutout. Keep all parts of fish away from the image edges.",
-  );
+  form.set("prompt", FISH_GENERATION_PROMPT);
   const response = new Response(form);
   const model = e.WORKERS_AI_MODEL || "@cf/black-forest-labs/flux-2-klein-4b";
   let result: { image?: string };
