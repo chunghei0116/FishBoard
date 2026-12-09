@@ -22,12 +22,10 @@ import {
   Sun,
   AlertTriangle,
   ShieldCheck,
-  Map as MapIcon,
-  ArrowUpRight,
-  Thermometer,
 } from "lucide-react";
 import { useFishLog } from "./provider";
 import { ThemeSwitch } from "./theme";
+import PokegearMobileHome from "./pokegear-mobile-home";
 import { journalMapStyle } from "@/lib/map-style";
 import { catchMarkerKey, speciesName } from "@/lib/fish-log";
 import {
@@ -89,7 +87,6 @@ export default function HKWatersDashboard() {
   const catchMarkersRef = useRef<Marker[]>([]);
 
   const [isMobile, setIsMobile] = useState(false);
-  const [mobileMapOpen, setMobileMapOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [quickLocation, setQuickLocation] = useState<
@@ -105,7 +102,6 @@ export default function HKWatersDashboard() {
   const [weather, setWeather] = useState<HKWeatherPayload>(fallbackHKOWeather);
   const [weatherLoading, setWeatherLoading] = useState(true);
 
-  // Detect mobile viewport for dedicated thumb-friendly mobile layout
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
     const sync = () => setIsMobile(mq.matches);
@@ -114,13 +110,11 @@ export default function HKWatersDashboard() {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Refresh clock every minute
   useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now()), 60_000);
     return () => clearInterval(id);
   }, []);
 
-  // Fetch official HKO open weather data (cached server-side for 10 min)
   useEffect(() => {
     let cancelled = false;
     async function loadWeather() {
@@ -169,17 +163,12 @@ export default function HKWatersDashboard() {
     return data.catches.filter((c) => catchMarkerKey(c) !== null);
   }, [user, data.catches]);
 
-  const recentCatches = useMemo(() => {
-    if (!user) return [];
-    return data.catches.slice(0, 3);
-  }, [user, data.catches]);
-
   const speciesCount = useMemo(
     () => new Set(data.catches.map((c) => c.speciesId)).size,
     [data.catches],
   );
 
-  const shouldMountMap = !isMobile || mobileMapOpen;
+  const shouldMountMap = !isMobile;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -190,7 +179,7 @@ export default function HKWatersDashboard() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  // Clean static Hong Kong MapLibre map (NO animated water current canvas)
+  // Clean static Hong Kong MapLibre map on Desktop (NO animated water current canvas)
   useEffect(() => {
     if (!shouldMountMap) return;
     let disposed = false;
@@ -222,7 +211,7 @@ export default function HKWatersDashboard() {
           container: mapHost.current,
           style: journalMapStyle(style, isDark),
           center: HK_CENTER,
-          zoom: isMobile ? 9.8 : 10.6,
+          zoom: 10.6,
           minZoom: 9.2,
           maxZoom: 14.5,
           maxBounds: HK_BOUNDS,
@@ -285,9 +274,8 @@ export default function HKWatersDashboard() {
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDark, shouldMountMap, isMobile]);
+  }, [isDark, shouldMountMap]);
 
-  // Sync coastal temperature labels & active state on map pins
   useEffect(() => {
     for (const reading of weather.stations) {
       const btn = stationMarkersRef.current.get(reading.station.id);
@@ -305,7 +293,6 @@ export default function HKWatersDashboard() {
     }
   }, [weather.stations, selectedId, mapReady]);
 
-  // Sync user's mapped catches onto map
   useEffect(() => {
     let cancelled = false;
     async function syncCatches() {
@@ -557,7 +544,6 @@ export default function HKWatersDashboard() {
             </div>
           )}
 
-          {/* Compact Top-Right HKO Weather & Tide Bento Widget */}
           <aside
             className={`hk-weather-corner${widgetCollapsed ? " is-collapsed" : ""}`}
             aria-label="香港天文台實時天氣及潮汐小卡"
@@ -601,7 +587,6 @@ export default function HKWatersDashboard() {
               </div>
             </div>
 
-            {/* Active HKO Warnings or All-Clear */}
             {weather.warnings.length > 0 ? (
               <div className="hk-warning-strip is-alert" role="status">
                 <AlertTriangle size={12} aria-hidden="true" />
@@ -616,7 +601,6 @@ export default function HKWatersDashboard() {
 
             {!widgetCollapsed && (
               <>
-                {/* Compact Tide Sparkline */}
                 <div className="hk-corner-tide">
                   <div className="hk-corner-tide-row">
                     <span>
@@ -648,7 +632,6 @@ export default function HKWatersDashboard() {
                   </svg>
                 </div>
 
-                {/* Coastal Station Quick Switcher */}
                 <div className="hk-corner-stations" role="list" aria-label="切換沿海測站">
                   {weather.stations.map((item) => (
                     <button
@@ -694,250 +677,32 @@ export default function HKWatersDashboard() {
         </main>
       ) : (
         /* ================================================================
-           MOBILE VIEW: One-Thumb User-Friendly Vertical Weather & Tide Home
+           MOBILE VIEW: Proposal 2 — Pokémon HeartGold Pokégear Touch Menu
            ================================================================ */
-        <main className="hk-mobile-home">
-          {/* 1. Live HKO Weather Hero Card */}
-          <section className="hk-m-hero" aria-label="香港天文台實時天氣">
-            <div className="hk-m-hero-top">
-              <span className="hk-corner-source">
-                <span className={`hk-live-dot${weather.live ? "" : " is-offline"}`} aria-hidden="true" />
-                <span>{updateLabel}</span>
-              </span>
-              <span className="hk-m-region-pill">{selectedStation.region}</span>
-            </div>
-
-            <div className="hk-m-hero-main">
-              <div className="hk-m-temp-block">
-                <h1>{displayTemp !== null ? `${displayTemp}°` : "--°"}</h1>
-                <div>
-                  <strong>{selectedStation.name}</strong>
-                  <small>香港天文台實時氣溫</small>
-                </div>
-              </div>
-              <div className="hk-m-metrics">
-                <div>
-                  <Droplets size={14} aria-hidden="true" />
-                  <span>{weather.humidity !== null ? `${weather.humidity}%` : "--"}</span>
-                  <small>濕度</small>
-                </div>
-                <div>
-                  <Sun size={14} aria-hidden="true" />
-                  <span>{weather.uvIndex !== null ? weather.uvIndex : "--"}</span>
-                  <small>紫外線</small>
-                </div>
-                <div>
-                  <Waves size={14} aria-hidden="true" />
-                  <span>{selectedTide.tideMeters.toFixed(1)}m</span>
-                  <small>{selectedTide.phase}</small>
-                </div>
-              </div>
-            </div>
-
-            {weather.warnings.length > 0 ? (
-              <div className="hk-warning-strip is-alert" role="status">
-                <AlertTriangle size={14} aria-hidden="true" />
-                <span>{weather.warnings.map((w) => w.name).join(" · ")}</span>
-              </div>
-            ) : (
-              <div className="hk-warning-strip">
-                <ShieldCheck size={14} aria-hidden="true" />
-                <span>現時無生效天氣警告，適合參考出釣</span>
-              </div>
-            )}
-
-            {weather.forecastDesc && (
-              <p className="hk-m-forecast">{weather.forecastDesc}</p>
-            )}
-          </section>
-
-          {/* 2. Horizontal One-Thumb Coastal Station Strip */}
-          <section className="hk-m-section" aria-label="沿海測站氣溫">
-            <div className="hk-m-section-head">
-              <h2>
-                <Thermometer size={14} aria-hidden="true" />
-                各區沿岸測站
-              </h2>
-              <small>左右滑動切換</small>
-            </div>
-            <div className="hk-m-station-strip">
-              {weather.stations.map((item) => {
-                const active = item.station.id === selectedStation.id;
-                return (
-                  <button
-                    key={item.station.id}
-                    type="button"
-                    className={`hk-m-station-chip${active ? " is-active" : ""}`}
-                    aria-pressed={active}
-                    onClick={() => selectCoastalStation(item.station.id)}
-                  >
-                    <span>{item.station.name}</span>
-                    <strong>
-                      {item.temperature !== null ? `${item.temperature}°` : "--°"}
-                    </strong>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* 3. Selected Station Tide Curve + Quick Log CTA */}
-          <section className="hk-m-card" aria-label="潮汐曲線與快速記錄">
-            <div className="hk-corner-tide-row">
-              <div>
-                <span className="hk-m-card-eyebrow">24H TIDE · {selectedStation.name}</span>
-                <strong className="hk-m-tide-val">
-                  {selectedTide.tideMeters.toFixed(2)} m
-                  <small>
-                    高 {tideCurve.high.m.toFixed(1)}m · 低 {tideCurve.low.m.toFixed(1)}m
-                  </small>
-                </strong>
-              </div>
-              <span className="hk-phase-tag">{selectedTide.phase}</span>
-            </div>
-            <div className="hk-m-tide-svg">
-              <svg viewBox="0 0 300 58" aria-hidden="true">
-                <defs>
-                  <linearGradient id="hk-mobile-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--fl-cyan)" stopOpacity="0.28" />
-                    <stop offset="100%" stopColor="var(--fl-cyan)" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path d={tideCurve.area} fill="url(#hk-mobile-fill)" />
-                <path
-                  d={tideCurve.line}
-                  fill="none"
-                  stroke="var(--fl-cyan)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <circle
-                  cx={tideCurve.now.x}
-                  cy={tideCurve.now.y}
-                  r="3.8"
-                  fill="var(--fl-cyan)"
-                />
-              </svg>
-            </div>
-            {user ? (
-              <button
-                type="button"
-                className="hk-m-primary-cta"
-                onClick={() => {
-                  setQuickLocation({
-                    location: selectedStation.name,
-                    latitude: selectedStation.lat,
-                    longitude: selectedStation.lng,
-                  });
-                  setAdding(true);
-                }}
-              >
-                <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
-                於「{selectedStation.name}」快速記錄漁獲
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="hk-m-primary-cta"
-                disabled={loginBusy || loading || !config?.firebase}
-                onClick={() => void handleLogin()}
-              >
-                <LogIn size={16} strokeWidth={2} aria-hidden="true" />
-                {loginBusy ? "登入中…" : "Google 登入開始記錄漁獲"}
-              </button>
-            )}
-          </section>
-
-          {/* 4. Collapsible Clean Map Preview (doesn't hijack scroll) */}
-          <section className="hk-m-card" aria-label="香港測站地圖預覽">
-            <div className="hk-m-map-head">
-              <button
-                type="button"
-                className="hk-m-map-toggle"
-                aria-expanded={mobileMapOpen}
-                onClick={() => setMobileMapOpen((v) => !v)}
-              >
-                <MapIcon size={15} aria-hidden="true" />
-                <span>{mobileMapOpen ? "收起香港地圖" : "展開香港沿岸地圖"}</span>
-                {mobileMapOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-              <Link href="/map" className="hk-m-link">
-                釣獲地圖 <ArrowUpRight size={13} />
-              </Link>
-            </div>
-            {mobileMapOpen && (
-              <div className="hk-m-map-wrap">
-                <div ref={mapHost} className="hk-map" aria-label="香港沿岸氣溫地圖" />
-                {mapError && <p className="hk-m-map-err">{mapError}</p>}
-              </div>
-            )}
-          </section>
-
-          {/* 5. Recent Catches Quick Glance */}
-          {user && recentCatches.length > 0 && (
-            <section className="hk-m-card" aria-label="最近漁獲">
-              <div className="hk-m-section-head">
-                <h2>最近漁獲</h2>
-                <Link href="/journal" className="hk-m-link">
-                  全部 ({data.catches.length}) <ArrowUpRight size={13} />
-                </Link>
-              </div>
-              <div className="hk-m-recent-list">
-                {recentCatches.map((item) => {
-                  const sp = data.species.find((s) => s.id === item.speciesId);
-                  return (
-                    <Link
-                      key={item.id}
-                      href={`/catches/${item.id}`}
-                      className="hk-m-recent-row"
-                    >
-                      <div>
-                        <b>{sp ? speciesName(sp) : "未命名魚種"}</b>
-                        <small>{item.location || "未填地點"}</small>
-                      </div>
-                      <span>{item.length ? `${item.length} cm` : "查看"}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* Fixed Bottom Mobile Dock for One-Thumb Navigation */}
-          <div className="fl-mobile-dock">
-            {user && (
-              <button
-                type="button"
-                className="fl-mobile-add"
-                aria-label="新增漁獲"
-                onClick={() => {
-                  setQuickLocation(undefined);
-                  setAdding(true);
-                }}
-              >
-                <Plus size={22} strokeWidth={2} aria-hidden="true" />
-              </button>
-            )}
-            <nav className="fl-mobile-nav" aria-label="手機主要導覽">
-              {NAV_ITEMS.map(({ href, label, Icon }) => {
-                const active = href === "/";
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-label={label}
-                    aria-current={active ? "page" : undefined}
-                    className={"fl-nav-link" + (active ? " is-active" : "")}
-                  >
-                    {active && <span className="fl-nav-indicator" aria-hidden="true" />}
-                    <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
-                    <span>{label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        </main>
+        <PokegearMobileHome
+          weather={weather}
+          weatherLoading={weatherLoading}
+          selectedReading={selectedReading}
+          selectedTide={selectedTide}
+          tideHigh={tideCurve.high.m}
+          tideLow={tideCurve.low.m}
+          nowMs={nowMs}
+          isLoggedIn={Boolean(user)}
+          loginBusy={loginBusy}
+          loginDisabled={loading || !config?.firebase}
+          catchCount={data.catches.length}
+          speciesCount={speciesCount}
+          onSelectStation={selectCoastalStation}
+          onQuickAdd={() => {
+            setQuickLocation({
+              location: selectedStation.name,
+              latitude: selectedStation.lat,
+              longitude: selectedStation.lng,
+            });
+            setAdding(true);
+          }}
+          onLogin={() => void handleLogin()}
+        />
       )}
 
       {adding && (
