@@ -431,6 +431,11 @@ export default function AddCatch({
       aria-labelledby="add-catch-title"
       onCancel={(event) => {
         event.preventDefault();
+        if (identifying) {
+          identifyEpoch.current++;
+          setIdentifying(false);
+          return;
+        }
         dismiss();
       }}
       onClick={(event) => {
@@ -883,6 +888,53 @@ export default function AddCatch({
             </button>
           </footer>
         </form>
+      )}
+
+      {/* Full-Screen Animated AI Fish Identification Overlay */}
+      {identifying && (
+        <div
+          className="fl-ai-fullscreen"
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <div className="fl-ai-scan-wrap">
+            <span className="fl-ai-pulse-ring" aria-hidden="true" />
+            <div className="fl-ai-scan-frame">
+              {preview ? (
+                <img src={preview} alt="正在辨識的魚相" />
+              ) : (
+                <Camera size={32} strokeWidth={1.6} aria-hidden="true" />
+              )}
+              <span className="fl-ai-scan-beam" aria-hidden="true" />
+            </div>
+          </div>
+
+          <div className="fl-ai-fullscreen-copy">
+            <span className="fl-ai-tag">
+              <Sparkles size={12} aria-hidden="true" />
+              <span>香港魚種 AI 辨識</span>
+            </span>
+            <h3>正在分析相片中的魚種…</h3>
+            <p>正比對魚鰭顏色、斑紋與香港海域常見品種，完成後自動預填表單</p>
+            <div className="fl-ai-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="fl-ai-cancel-btn"
+            onClick={() => {
+              identifyEpoch.current++;
+              setIdentifying(false);
+            }}
+          >
+            略過辨識，直接手動填寫
+          </button>
+        </div>
       )}
     </dialog>
   );

@@ -1,6 +1,6 @@
 "use client";
 import { useLoading } from "./loading-dialog";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 import { Download, LogOut, Palette, Upload } from "lucide-react";
@@ -28,7 +28,15 @@ export default function Settings() {
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const logoutDialog = useRef<HTMLDialogElement>(null);
   useLoading(busy, user ? "登出中…" : "登入中…", 2);
+
+  useEffect(() => {
+    const el = logoutDialog.current;
+    if (confirmLogout) el?.showModal();
+    else el?.close();
+  }, [confirmLogout]);
 
   const speciesCount = new Set(data.catches.map((c) => c.speciesId)).size;
   const bestLength = data.catches.reduce((m, c) => Math.max(m, c.length ?? 0), 0);
@@ -39,8 +47,12 @@ export default function Settings() {
     setBusy(true);
     setError("");
     try {
-      if (user) await logout();
-      else await login();
+      if (user) {
+        setConfirmLogout(false);
+        await logout();
+      } else {
+        await login();
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -188,7 +200,10 @@ export default function Settings() {
           <button
             type="button"
             className="fl-list-row"
-            onClick={() => void account()}
+            onClick={() => {
+              if (user) setConfirmLogout(true);
+              else void account();
+            }}
             disabled={busy || !config?.firebase}
           >
             <span className="fl-list-row-label fl-row-danger">
@@ -205,6 +220,48 @@ export default function Settings() {
           </p>
         )}
       </section>
+
+      <dialog
+        ref={logoutDialog}
+        className="fl-confirm-dialog"
+        aria-labelledby="logout-confirm-title"
+        onCancel={(event) => {
+          if (busy) event.preventDefault();
+          else setConfirmLogout(false);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget && !busy) {
+            setConfirmLogout(false);
+          }
+        }}
+        onClose={() => setConfirmLogout(false)}
+      >
+        <span className="fl-confirm-icon" aria-hidden="true">
+          <LogOut size={20} strokeWidth={1.9} />
+        </span>
+        <h2 id="logout-confirm-title">確認登出帳戶？</h2>
+        <p>
+          登出後將返回登入畫面。你的漁獲記錄與魚種圖鑑已安全儲存在雲端，隨時可重新登入。
+        </p>
+        <div className="fl-confirm-actions">
+          <button
+            type="button"
+            autoFocus
+            disabled={busy}
+            onClick={() => setConfirmLogout(false)}
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            className="fl-danger"
+            disabled={busy}
+            onClick={() => void account()}
+          >
+            {busy ? "登出中…" : "確認登出"}
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }
