@@ -48,6 +48,28 @@ function formatDateWithWeekday(isoDate: string) {
   return `${m}月${d}日 (${weekday})`;
 }
 
+/** Go back to the actual previous in-app page when available; otherwise follow the Link href fallback. */
+function handleSmartBack(event: React.MouseEvent<HTMLAnchorElement>) {
+  if (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0
+  ) {
+    return;
+  }
+  if (typeof window !== "undefined" && window.history.length > 1) {
+    const sameOriginReferrer =
+      !document.referrer ||
+      document.referrer.startsWith(window.location.origin);
+    if (sameOriginReferrer) {
+      event.preventDefault();
+      window.history.back();
+    }
+  }
+}
+
 /* ==========================================================================
    04 · 魚種圖鑑 (Collection) — Matches Prototype 04
    ========================================================================== */
@@ -173,9 +195,14 @@ export function SpeciesDetail({ id }: { id: string }) {
   return (
     <div>
       <header className="fl-subpage-bar">
-        <Link className="fl-back" href="/collection" aria-label="返回魚種圖鑑">
+        <Link
+          className="fl-back"
+          href="/collection"
+          aria-label="返回上一頁"
+          onClick={handleSmartBack}
+        >
           <ChevronLeft size={20} strokeWidth={2} aria-hidden="true" />
-          <span>圖鑑</span>
+          <span>返回</span>
         </Link>
         <div className="fl-subpage-title">
           <span>{speciesName(fish)}</span>
@@ -268,22 +295,17 @@ export function CatchDetail({ id }: { id: string }) {
     ["地點", record.location],
   ];
 
-  const gearSummary = [
-    record.rod,
-    record.reel,
-    record.line,
-    record.leaderLine,
-    record.lure,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
   return (
     <div>
       <header className="fl-subpage-bar">
-        <Link className="fl-back" href="/journal#catch-log">
+        <Link
+          className="fl-back"
+          href="/journal#catch-log"
+          aria-label="返回上一頁"
+          onClick={handleSmartBack}
+        >
           <ChevronLeft size={20} strokeWidth={2} aria-hidden="true" />
-          <span>釣魚日誌</span>
+          <span>返回</span>
         </Link>
         <span className="fl-subpage-title">漁獲詳情</span>
         <button
@@ -353,14 +375,6 @@ export function CatchDetail({ id }: { id: string }) {
             <h2>備忘筆記</h2>
             <p>{record.note || "未有填寫備忘筆記。"}</p>
           </div>
-
-          {gearSummary && (
-            <div className="fl-detail-gear-line">
-              <strong>釣具：</strong>
-              {record.gearName ? `${record.gearName} — ` : ""}
-              {gearSummary}
-            </div>
-          )}
 
           <div className="fl-detail-footer-actions">
             <button

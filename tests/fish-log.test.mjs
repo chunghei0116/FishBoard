@@ -132,3 +132,30 @@ test("morning and evening are stored as periods without inventing a precise catc
   assert.equal(selectors.catchTimeLabel({ time: "19:42" }), "19:42");
   assert.throws(() => selectors.validateCatch({ ...record, period: "noon" }));
 });
+
+test("corkboard record pins pick each species longest catch and scale proportionally", () => {
+  const catalog = [
+    { id: "grouper", chineseName: "石斑", englishName: "Grouper", pixelImage: "/g.png" },
+    { id: "bream", chineseName: "黑沙立", englishName: "Bream", pixelImage: "/b.png" },
+    { id: "tiny", chineseName: "細魚", englishName: "Tiny", pixelImage: "/t.png" },
+    { id: "unmeasured", chineseName: "青衣", englishName: "Wrasse", pixelImage: "/w.png" },
+  ];
+  const records = [
+    { id: "g1", speciesId: "grouper", date: "2026-10-01", location: "西貢", length: 40 },
+    { id: "g2", speciesId: "grouper", date: "2026-10-05", location: "西貢", length: 50 },
+    { id: "b1", speciesId: "bream", date: "2026-10-02", location: "大埔", length: 25 },
+    { id: "t1", speciesId: "tiny", date: "2026-10-03", location: "碼頭", length: 5 },
+    { id: "u1", speciesId: "unmeasured", date: "2026-10-04", location: "蒲台島" },
+  ];
+  const pins = selectors.buildSpeciesRecordPins(catalog, records);
+  assert.deepEqual(
+    pins.map((p) => [p.species.id, p.record.id, p.length, p.ratio, p.isLongestOverall]),
+    [
+      ["grouper", "g2", 50, 1, true],
+      ["bream", "b1", 25, 0.5, false],
+      ["tiny", "t1", 5, 0.26, false],
+      ["unmeasured", "u1", undefined, 0.44, false],
+    ],
+  );
+  assert.deepEqual(selectors.buildSpeciesRecordPins(catalog, []), []);
+});

@@ -25,6 +25,88 @@ export function summarizeSpecies(
     })
     .filter((s) => s.totalCaught > 0);
 }
+
+export type SpeciesRecordPin = {
+  species: Species;
+  record: Catch;
+  length?: number;
+  ratio: number;
+  isLongestOverall: boolean;
+};
+
+const MIN_PIN_RATIO = 0.26;
+
+export function buildSpeciesRecordPins(
+  species: Species[],
+  catches: Catch[],
+): SpeciesRecordPin[] {
+  const bestBySpecies = new Map<string, { species: Species; record: Catch }>();
+  const speciesById = new Map(species.map((s) => [s.id, s]));
+
+  for (const record of catches) {
+    const fish = speciesById.get(record.speciesId);
+    if (!fish) continue;
+    const existing = bestBySpecies.get(fish.id);
+    if (!existing) {
+      bestBySpecies.set(fish.id, { species: fish, record });
+      continue;
+    }
+    const curLen = record.length && record.length > 0 ? record.length : -1;
+    const prevLen =
+      existing.record.length && existing.record.length > 0
+        ? existing.record.length
+        : -1;
+    const curWeight = record.weight && record.weight > 0 ? record.weight : -1;
+    const prevWeight =
+      existing.record.weight && existing.record.weight > 0
+        ? existing.record.weight
+        : -1;
+    const isBetter =
+      curLen > prevLen ||
+      (curLen === prevLen && curWeight > prevWeight) ||
+      (curLen === prevLen &&
+        curWeight === prevWeight &&
+        (record.date.localeCompare(existing.record.date) > 0 ||
+          (record.date === existing.record.date &&
+            record.id.localeCompare(existing.record.id) < 0)));
+    if (isBetter) {
+      bestBySpecies.set(fish.id, { species: fish, record });
+    }
+  }
+
+  const rawEntries = [...bestBySpecies.values()].map(({ species: fish, record }) => ({
+    species: fish,
+    record,
+    length: record.length && record.length > 0 ? record.length : undefined,
+  }));
+
+  const maxLength = rawEntries.reduce(
+    (max, item) => (item.length && item.length > max ? item.length : max),
+    0,
+  );
+
+  return rawEntries
+    .map((item) => {
+      let ratio = 0.65;
+      if (maxLength > 0) {
+        ratio = item.length
+          ? Math.max(MIN_PIN_RATIO, Math.min(1, item.length / maxLength))
+          : 0.44;
+      }
+      return {
+        ...item,
+        ratio: Number(ratio.toFixed(4)),
+        isLongestOverall: maxLength > 0 && item.length === maxLength,
+      };
+    })
+    .sort((a, b) => {
+      const lenDiff = (b.length ?? -1) - (a.length ?? -1);
+      if (lenDiff !== 0) return lenDiff;
+      const weightDiff = (b.record.weight ?? -1) - (a.record.weight ?? -1);
+      if (weightDiff !== 0) return weightDiff;
+      return speciesName(a.species).localeCompare(speciesName(b.species), "zh-Hant");
+    });
+}
 export function sortCatches(catches: Catch[]) {
   return [...catches].sort(
     (a, b) =>

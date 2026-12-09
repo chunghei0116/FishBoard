@@ -1,9 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { Catch, Species } from "@/data/types";
-import { filterCatches, speciesName } from "@/lib/fish-log";
+import {
+  buildSpeciesRecordPins,
+  filterCatches,
+  speciesName,
+  type SpeciesRecordPin,
+} from "@/lib/fish-log";
 import PixelFish from "./pixel-fish";
 
 function formatWeightKg(weightGrams?: number) {
@@ -69,6 +74,125 @@ export function CatchRows({
   );
 }
 
+const CORK_TACK_COLORS = ["#D4A13E", "#C14B43", "#3E7C76", "#46688F"];
+
+function pinTiltDeg(speciesId: string, isLongest: boolean) {
+  if (isLongest) return -0.5;
+  let hash = 0;
+  for (let i = 0; i < speciesId.length; i++) {
+    hash = (hash * 31 + speciesId.charCodeAt(i)) % 997;
+  }
+  const normalized = (hash % 11) / 10 - 0.5; // -0.5 .. +0.5
+  return Number((normalized * 4.4).toFixed(2));
+}
+
+function TrophyCorkboard({
+  pins,
+  isFiltered,
+}: {
+  pins: SpeciesRecordPin[];
+  isFiltered: boolean;
+}) {
+  if (!pins.length) return null;
+
+  const maxLength = pins.reduce(
+    (max, pin) => (pin.length && pin.length > max ? pin.length : max),
+    0,
+  );
+  const midLength =
+    maxLength > 0 ? Number((maxLength / 2).toFixed(maxLength % 2 ? 1 : 0)) : 0;
+
+  return (
+    <section
+      className="fl-corkboard-section"
+      aria-labelledby="corkboard-title"
+    >
+      <div className="fl-corkboard-head">
+        <div>
+          <h2 id="corkboard-title">戰利品水松板</h2>
+          <p>
+            {isFiltered
+              ? "目前篩選魚種最長紀錄 · 按實際體長比例"
+              : "各魚種最長紀錄 · 按實際體長比例"}
+          </p>
+        </div>
+        <span className="fl-corkboard-badge fl-tabular">
+          {maxLength > 0 ? `最長 ${maxLength} cm` : `${pins.length} 種魚`}
+        </span>
+      </div>
+
+      <div className="fl-cork-frame">
+        <div className="fl-cork-surface">
+          <div className="fl-cork-pins" role="list" aria-label="各魚種最長紀錄比例展示">
+            {pins.map((pin, index) => {
+              const name = speciesName(pin.species);
+              const tackColor = pin.isLongestOverall
+                ? "#D4A13E"
+                : CORK_TACK_COLORS[(index + 1) % CORK_TACK_COLORS.length];
+              const tilt = pinTiltDeg(pin.species.id, pin.isLongestOverall);
+              const lengthText = pin.length ? `${pin.length} cm` : "未記長度";
+
+              return (
+                <Link
+                  key={pin.species.id}
+                  href={`/catches/${pin.record.id}`}
+                  role="listitem"
+                  className={`fl-cork-pin${pin.isLongestOverall ? " is-pb" : ""}`}
+                  style={
+                    {
+                      "--pin-ratio": pin.ratio,
+                      "--pin-tilt": `${tilt}deg`,
+                      "--tack-color": tackColor,
+                    } as CSSProperties
+                  }
+                  aria-label={`${name} 最長紀錄 ${lengthText}，點擊查看詳情`}
+                  data-ratio={pin.ratio}
+                  data-length={pin.length ?? ""}
+                >
+                  <span className="fl-cork-tack" aria-hidden="true" />
+                  <div className="fl-cork-fish-stage">
+                    <PixelFish species={pin.species} className="fl-cork-fish" />
+                  </div>
+                  <span className="fl-cork-tag">
+                    <strong>{name}</strong>
+                    <small className="fl-tabular">
+                      {pin.isLongestOverall && (
+                        <span className="fl-cork-crown" aria-hidden="true">
+                          ★
+                        </span>
+                      )}
+                      {lengthText}
+                    </small>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+
+          {maxLength > 0 && (
+            <div className="fl-cork-ruler-wrap" aria-hidden="true">
+              <div className="fl-cork-ruler">
+                <div className="fl-cork-ruler-bar">
+                  <span className="fl-cork-tick is-start" />
+                  <span className="fl-cork-tick is-q1" />
+                  <span className="fl-cork-tick is-mid" />
+                  <span className="fl-cork-tick is-q3" />
+                  <span className="fl-cork-tick is-end" />
+                </div>
+                <div className="fl-cork-ruler-labels fl-tabular">
+                  <span>0</span>
+                  <span>{midLength} cm</span>
+                  <span>{maxLength} cm</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function CatchLog({
   catches,
   species,
@@ -109,6 +233,11 @@ export default function CatchLog({
       return text.includes(query.trim().toLocaleLowerCase());
     });
   }, [catches, species, selectedSpecies, location, year, query]);
+
+  const recordPins = useMemo(
+    () => buildSpeciesRecordPins(species, filtered),
+    [species, filtered],
+  );
 
   return (
     <section id="catch-log" className="fl-log">
@@ -207,6 +336,8 @@ export default function CatchLog({
       )}
 
       <CatchRows catches={filtered} species={species} />
+
+      <TrophyCorkboard pins={recordPins} isFiltered={hasActiveFilter} />
 
       {!filtered.length && (
         <div className="fl-empty">

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useContentNavigation as useRouter } from "./content-navigation";
 import {
   Camera,
-  ChevronDown,
   LoaderCircle,
   Moon,
   RefreshCw,
@@ -96,6 +95,88 @@ const CONFIDENCE_LABEL: Record<FishIdentifyResult["confidence"], string> = {
   low: "供參考",
 };
 
+const PIXEL_SPARKS = [
+  { x: -96, y: -76, color: "#38BDF8", size: 8, delay: 0 },
+  { x: 98, y: -72, color: "#FACC15", size: 8, delay: 0.04 },
+  { x: -112, y: -8, color: "#FFFFFF", size: 6, delay: 0.08 },
+  { x: 114, y: -12, color: "#34D399", size: 6, delay: 0.06 },
+  { x: -82, y: 66, color: "#FACC15", size: 8, delay: 0.1 },
+  { x: 86, y: 62, color: "#38BDF8", size: 8, delay: 0.05 },
+  { x: -34, y: -102, color: "#FB7185", size: 6, delay: 0.03 },
+  { x: 38, y: -98, color: "#38BDF8", size: 6, delay: 0.09 },
+  { x: -56, y: -52, color: "#FDE047", size: 6, delay: 0.12 },
+  { x: 60, y: -48, color: "#7DD3FC", size: 6, delay: 0.07 },
+  { x: 0, y: -112, color: "#FFFFFF", size: 8, delay: 0.02 },
+  { x: 0, y: 78, color: "#34D399", size: 6, delay: 0.11 },
+] as const;
+
+function PixelCollectorBox({ open }: { open: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 40 36"
+      className={`fl-px-box-svg${open ? " is-open" : " is-closed"}`}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      {/* Box Lid (open vs snapped shut) */}
+      {open ? (
+        <g className="fl-px-box-lid">
+          <rect x="4" y="2" width="32" height="10" fill="#18202C" />
+          <rect x="6" y="4" width="28" height="6" fill="#4E7399" />
+          <rect x="6" y="4" width="28" height="2" fill="#8BB2D9" />
+          <rect x="17" y="6" width="6" height="3" fill="#FACC15" />
+          <rect x="18" y="7" width="4" height="1" fill="#FEF08A" />
+        </g>
+      ) : (
+        <g className="fl-px-box-lid">
+          <rect x="3" y="10" width="34" height="9" fill="#18202C" />
+          <rect x="5" y="12" width="30" height="5" fill="#4E7399" />
+          <rect x="5" y="12" width="30" height="2" fill="#8BB2D9" />
+          {/* Golden Clasp */}
+          <rect x="16" y="14" width="8" height="7" fill="#18202C" />
+          <rect x="17" y="15" width="6" height="5" fill="#FACC15" />
+          <rect x="18" y="16" width="4" height="2" fill="#FEF08A" />
+        </g>
+      )}
+
+      {/* Open Box Dark Interior Cavity */}
+      {open && (
+        <>
+          <rect x="5" y="12" width="30" height="5" fill="#18202C" />
+          <rect x="7" y="13" width="26" height="3" fill="#0F172A" />
+        </>
+      )}
+
+      {/* Box Body */}
+      <rect x="4" y="16" width="32" height="17" fill="#18202C" />
+      <rect x="6" y="18" width="28" height="13" fill="#3B5C7E" />
+      <rect x="6" y="18" width="28" height="2" fill="#638AB2" />
+      <rect x="6" y="29" width="28" height="2" fill="#27405A" />
+
+      {/* Pixel Metal Corner Brackets */}
+      <rect x="6" y="18" width="3" height="3" fill="#CBD5E1" />
+      <rect x="31" y="18" width="3" height="3" fill="#CBD5E1" />
+      <rect x="6" y="28" width="3" height="3" fill="#94A3B8" />
+      <rect x="31" y="28" width="3" height="3" fill="#94A3B8" />
+
+      {/* Pixel Fish Emblem on Front */}
+      <rect x="15" y="23" width="8" height="4" fill="#7DD3FC" />
+      <rect x="23" y="22" width="2" height="6" fill="#38BDF8" />
+      <rect x="16" y="24" width="1" height="1" fill="#18202C" />
+
+      {/* Closed Sparkle Stars */}
+      {!open && (
+        <>
+          <rect x="1" y="6" width="2" height="2" fill="#FACC15" />
+          <rect x="37" y="6" width="2" height="2" fill="#38BDF8" />
+          <rect x="19" y="3" width="2" height="4" fill="#FEF08A" />
+          <rect x="18" y="4" width="4" height="2" fill="#FEF08A" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export default function AddCatch({
   onClose,
   record,
@@ -133,18 +214,16 @@ export default function AddCatch({
   const [identifying, setIdentifying] = useState(false);
   const [aiResult, setAiResult] = useState<FishIdentifyResult | null>(null);
   const [aiError, setAiError] = useState("");
+  const [pixelReveal, setPixelReveal] = useState<{
+    catchId: string;
+    pixelUrl: string;
+    fishName: string;
+    phase: "burst" | "drop" | "stored";
+  } | null>(null);
   const [period, setPeriod] = useState<"morning" | "evening" | "">(
     record?.period || "",
   );
   const [error, setError] = useState("");
-  const [setup, setSetup] = useState({
-    rod: record?.rod || "",
-    reel: record?.reel || "",
-    line: record?.line || "",
-    leaderLine: record?.leaderLine || "",
-    lure: record?.lure || "",
-  });
-  const [gearName, setGearName] = useState(record?.gearName || "");
 
   const request = useRef<string | null>(null);
   const submitting = useRef(false);
@@ -181,6 +260,31 @@ export default function AddCatch({
       document.body.style.overflow = previous;
     };
   }, []);
+
+  // Drive the 3-act pixel fish burst -> drop into collector box -> sealed animation
+  useEffect(() => {
+    if (!pixelReveal) return;
+    if (pixelReveal.phase === "burst") {
+      const t = setTimeout(() => {
+        setPixelReveal((prev) => (prev ? { ...prev, phase: "drop" } : null));
+      }, 1150);
+      return () => clearTimeout(t);
+    }
+    if (pixelReveal.phase === "drop") {
+      const t = setTimeout(() => {
+        setPixelReveal((prev) => (prev ? { ...prev, phase: "stored" } : null));
+      }, 750);
+      return () => clearTimeout(t);
+    }
+  }, [pixelReveal]);
+
+  function finishPixelReveal() {
+    if (!pixelReveal) return;
+    const targetId = pixelReveal.catchId;
+    setPixelReveal(null);
+    dismissAfterSave();
+    router.push(`/catches/${targetId}`);
+  }
 
   function dismiss() {
     if (busy || preparing) return;
@@ -330,8 +434,9 @@ export default function AddCatch({
       ])
         raw[key] = form.get(key) || undefined;
 
-      raw.gearName = gearName || undefined;
-      form.set("gearName", gearName);
+      raw.gearName = record?.gearName || undefined;
+      if (record?.gearName) form.set("gearName", record.gearName);
+      else form.delete("gearName");
       raw.speciesId = nextSpeciesId;
       if (record?.time) raw.time = record.time;
 
@@ -430,6 +535,17 @@ export default function AddCatch({
       const response = (await r.json()) as { id: string; error?: string };
       if (!r.ok) throw Error(response.error || "未能儲存，請再試");
       await refresh();
+      if (isNew) {
+        const displayName =
+          chineseName.trim() || englishName.trim() || "新魚種";
+        setPixelReveal({
+          catchId: response.id,
+          pixelUrl: `/api/media/${response.id}?kind=pixel`,
+          fishName: displayName,
+          phase: "burst",
+        });
+        return;
+      }
       dismissAfterSave();
       router.push(`/catches/${response.id}`);
     } catch (e) {
@@ -462,6 +578,10 @@ export default function AddCatch({
       aria-labelledby="add-catch-title"
       onCancel={(event) => {
         event.preventDefault();
+        if (pixelReveal) {
+          finishPixelReveal();
+          return;
+        }
         if (identifying) {
           identifyEpoch.current++;
           setIdentifying(false);
@@ -785,115 +905,52 @@ export default function AddCatch({
 
               <LocationInput initial={locationSeed} />
 
-              {/* 5. Optional Note */}
+              {/* 5. Optional Period & Note (Gear/bait recorded in remarks) */}
+              <div className="fl-field">
+                <span>時段（選填）</span>
+                <div className="fl-period-row" role="radiogroup" aria-label="時段">
+                  {[
+                    { value: "morning", label: "早上", Icon: Sun },
+                    { value: "evening", label: "晚上", Icon: Moon },
+                  ].map(({ value, label, Icon }) => (
+                    <label key={value} className="fl-period-option">
+                      <input
+                        type="radio"
+                        name="period"
+                        value={value}
+                        checked={period === value}
+                        onChange={() =>
+                          setPeriod(value as "morning" | "evening")
+                        }
+                      />
+                      <span>
+                        <Icon size={14} aria-hidden="true" />
+                        {label}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
               <label className="fl-field">
                 <span>備忘筆記（選填）</span>
                 <textarea
                   name="note"
-                  rows={2}
+                  rows={3}
                   defaultValue={record?.note || ""}
                   maxLength={4000}
-                  placeholder="防波堤，黃昏漲潮時用生蝦釣得。"
+                  placeholder="防波堤，黃昏漲潮時用生蝦、1.5號磯竿釣得。"
                 />
               </label>
 
-              {/* Collapsible Optional Period & Gear Snapshot */}
-              <details
-                className="fl-optional-details"
-                open={Boolean(
-                  record?.rod ||
-                    record?.reel ||
-                    record?.line ||
-                    record?.leaderLine ||
-                    record?.lure,
-                )}
-              >
-                <summary>
-                  <span>時段與釣具快照（選填）</span>
-                  <ChevronDown size={15} aria-hidden="true" />
-                </summary>
-                <div className="fl-optional-body">
-                  <div className="fl-period-row" role="radiogroup" aria-label="時段">
-                    {[
-                      { value: "morning", label: "早上", Icon: Sun },
-                      { value: "evening", label: "晚上", Icon: Moon },
-                    ].map(({ value, label, Icon }) => (
-                      <label key={value} className="fl-period-option">
-                        <input
-                          type="radio"
-                          name="period"
-                          value={value}
-                          checked={period === value}
-                          onChange={() =>
-                            setPeriod(value as "morning" | "evening")
-                          }
-                        />
-                        <span>
-                          <Icon size={14} aria-hidden="true" />
-                          {label}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-
-                  {data.gear && (
-                    <button
-                      type="button"
-                      className="fl-apply-gear-btn"
-                      onClick={() => {
-                        setSetup({
-                          rod: data.gear?.rod || "",
-                          reel: data.gear?.reel || "",
-                          line: data.gear?.mainLine || "",
-                          leaderLine: data.gear?.leaderLine || "",
-                          lure: data.gear?.lure || "",
-                        });
-                        setGearName(data.gear?.name || "");
-                      }}
-                    >
-                      套用常用釣具（{data.gear.name}）
-                    </button>
-                  )}
-
-                  <div className="fl-field-row-2">
-                    {[
-                      ["rod", "釣竿"],
-                      ["reel", "絞"],
-                      ["line", "主線"],
-                      ["leaderLine", "子線"],
-                    ].map(([name, label]) => (
-                      <label key={name} className="fl-field">
-                        <span>{label}</span>
-                        <input
-                          name={name}
-                          maxLength={160}
-                          value={setup[name as keyof typeof setup]}
-                          onChange={(e) => {
-                            setSetup((prev) => ({
-                              ...prev,
-                              [name]: e.target.value,
-                            }));
-                            setGearName("");
-                          }}
-                        />
-                      </label>
-                    ))}
-                  </div>
-
-                  <label className="fl-field">
-                    <span>魚餌／路亞</span>
-                    <input
-                      name="lure"
-                      maxLength={160}
-                      value={setup.lure}
-                      onChange={(e) => {
-                        setSetup((prev) => ({ ...prev, lure: e.target.value }));
-                        setGearName("");
-                      }}
-                    />
-                  </label>
-                </div>
-              </details>
+              {/* Preserve legacy gear fields quietly when editing older records */}
+              {record?.rod && <input type="hidden" name="rod" value={record.rod} />}
+              {record?.reel && <input type="hidden" name="reel" value={record.reel} />}
+              {record?.line && <input type="hidden" name="line" value={record.line} />}
+              {record?.leaderLine && (
+                <input type="hidden" name="leaderLine" value={record.leaderLine} />
+              )}
+              {record?.lure && <input type="hidden" name="lure" value={record.lure} />}
             </fieldset>
           </div>
 
@@ -965,6 +1022,85 @@ export default function AddCatch({
           >
             略過辨識，直接手動填寫
           </button>
+        </div>
+      )}
+
+      {/* Full-Screen Pixel Art Burst -> Collect Into Box Celebration Animation */}
+      {pixelReveal && (
+        <div
+          className={`fl-px-reveal is-${pixelReveal.phase}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="fl-px-badge-tag">
+            {pixelReveal.phase === "stored"
+              ? "COLLECTED +1"
+              : "NEW PIXEL FISH!"}
+          </span>
+
+          <div className="fl-px-stage">
+            {/* Radial Pixel Burst Confetti / Sparks */}
+            <div className="fl-px-sparks" aria-hidden="true">
+              {PIXEL_SPARKS.map((spark, index) => (
+                <span
+                  key={index}
+                  className="fl-px-spark"
+                  style={
+                    {
+                      "--sx": `${spark.x}px`,
+                      "--sy": `${spark.y}px`,
+                      "--sc": spark.color,
+                      "--ss": `${spark.size}px`,
+                      "--sd": `${spark.delay}s`,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+            </div>
+
+            {/* Freshly Generated Pixel Fish bursting out then diving into the box */}
+            <div className="fl-px-fish-wrap">
+              <img
+                src={pixelReveal.pixelUrl}
+                alt={pixelReveal.fishName}
+                className="fl-px-fish-img"
+              />
+            </div>
+
+            {/* Pixel Collector Box catching & sealing the new fish */}
+            <div className="fl-px-box-wrap">
+              <PixelCollectorBox open={pixelReveal.phase !== "stored"} />
+            </div>
+          </div>
+
+          <div className="fl-px-copy">
+            <h3>{pixelReveal.fishName}</h3>
+            <p>
+              {pixelReveal.phase === "burst"
+                ? "像素魚生成完成！"
+                : pixelReveal.phase === "drop"
+                  ? "正在收入圖鑑收藏箱…"
+                  : "已成功收藏入你的魚種圖鑑！"}
+            </p>
+          </div>
+
+          {pixelReveal.phase === "stored" ? (
+            <button
+              type="button"
+              className="fl-px-done-btn"
+              onClick={finishPixelReveal}
+            >
+              查看漁獲詳情
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="fl-ai-cancel-btn"
+              onClick={finishPixelReveal}
+            >
+              略過動畫
+            </button>
+          )}
         </div>
       )}
     </dialog>

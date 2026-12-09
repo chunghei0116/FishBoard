@@ -99,3 +99,32 @@ test("pending journal shows loading without an empty archive or zero statistics"
     assert.equal(document.querySelector('.fl-home-stats-line'), null);
   } finally { await act(async () => root.unmount()); homeFixture.loading = false; }
 });
+
+test("corkboard pins each species longest catch proportionally at the end of the home list", async () => {
+  const prevSpecies = homeFixture.data.species;
+  homeFixture.data.species = [
+    { id: "grouper", chineseName: "石斑", englishName: "Grouper", pixelImage: "/g.png" },
+    { id: "bream", chineseName: "黑沙立", englishName: "Bream", pixelImage: "/b.png" },
+  ];
+  homeFixture.data.catches = [
+    { id: "g-short", speciesId: "grouper", date: "2026-09-01", location: "西貢", length: 24 },
+    { id: "g-long", speciesId: "grouper", date: "2026-10-01", location: "西貢", length: 40 },
+    { id: "b-long", speciesId: "bream", date: "2026-10-02", location: "大埔", length: 20 },
+  ];
+  const root = createRoot(document.getElementById("root"));
+  try {
+    await act(async () => root.render(createElement(Home)));
+    const log = document.querySelector("#catch-log");
+    assert.equal(log.lastElementChild.className, "fl-corkboard-section");
+    const pins = [...document.querySelectorAll(".fl-cork-pin")];
+    assert.equal(pins.length, 2);
+    assert.equal(pins[0].getAttribute("href"), "/catches/g-long");
+    assert.equal(pins[0].getAttribute("data-ratio"), "1");
+    assert.equal(pins[1].getAttribute("href"), "/catches/b-long");
+    assert.equal(pins[1].getAttribute("data-ratio"), "0.5");
+    assert.ok(document.querySelector(".fl-cork-ruler"));
+  } finally {
+    await act(async () => root.unmount());
+    homeFixture.data.species = prevSpecies;
+  }
+});

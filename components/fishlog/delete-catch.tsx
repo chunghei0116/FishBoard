@@ -40,8 +40,24 @@ export default function DeleteCatch({
         if (!response.ok) throw Error(result.error || "未能刪除紀錄，請重試。");
         await refresh();
       }
+      const target = data.catches.find((c) => c.id === id);
+      const hasMoreOfSpecies = target
+        ? data.catches.some(
+            (c) => c.id !== id && c.speciesId === target.speciesId,
+          )
+        : false;
       setOpen(false);
-      router.replace("/journal#catch-log");
+      if (
+        hasMoreOfSpecies &&
+        typeof window !== "undefined" &&
+        window.history.length > 1 &&
+        (!document.referrer ||
+          document.referrer.startsWith(window.location.origin))
+      ) {
+        window.history.back();
+      } else {
+        router.replace("/");
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
