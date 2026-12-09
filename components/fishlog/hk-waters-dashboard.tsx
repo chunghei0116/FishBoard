@@ -15,25 +15,32 @@ import {
   MapPin,
   Settings,
   Plus,
-  Navigation,
-  Pause,
-  Play,
   LogIn,
   ChevronDown,
   ChevronUp,
+  Droplets,
+  Sun,
+  AlertTriangle,
+  ShieldCheck,
+  Map as MapIcon,
+  ArrowUpRight,
+  Thermometer,
 } from "lucide-react";
 import { useFishLog } from "./provider";
 import { ThemeSwitch } from "./theme";
 import { journalMapStyle } from "@/lib/map-style";
 import { catchMarkerKey, speciesName } from "@/lib/fish-log";
 import {
-  HK_WATER_STATIONS,
-  evaluateAllStations,
   evaluateStationCurrent,
-  formatHKTime,
-  sampleCurrentVector,
   type StationCurrent,
 } from "@/lib/hk-currents";
+import {
+  HK_COASTAL_STATIONS,
+  fallbackHKOWeather,
+  formatWeatherUpdateTime,
+  getTideStationForCoastal,
+  type HKWeatherPayload,
+} from "@/lib/hk-weather";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 const AddCatch = dynamic(() => import("./add-catch"), { ssr: false });
@@ -52,26 +59,6 @@ const HK_BOUNDS: [[number, number], [number, number]] = [
   [114.55, 22.62],
 ];
 
-type Particle = {
-  lng: number;
-  lat: number;
-  prevX: number | null;
-  prevY: number | null;
-  age: number;
-  maxAge: number;
-};
-
-function spawnParticle(): Particle {
-  return {
-    lng: 113.87 + Math.random() * 0.54,
-    lat: 22.14 + Math.random() * 0.37,
-    prevX: null,
-    prevY: null,
-    age: Math.floor(Math.random() * 40),
-    maxAge: 65 + Math.floor(Math.random() * 55),
-  };
-}
-
 function buildStationTideCurve(station: StationCurrent["station"], centerMs: number) {
   const pts: Array<{ x: number; y: number; m: number; h: number }> = [];
   for (let i = 0; i <= 24; i++) {
@@ -79,13 +66,13 @@ function buildStationTideCurve(station: StationCurrent["station"], centerMs: num
     const sample = evaluateStationCurrent(station, centerMs + offset * 3_600_000);
     const x = (i / 24) * 300;
     const norm = (sample.tideMeters - 0.25) / 2.4;
-    const y = 62 - Math.max(0.08, Math.min(0.92, norm)) * 50;
+    const y = 54 - Math.max(0.08, Math.min(0.92, norm)) * 42;
     pts.push({ x, y, m: sample.tideMeters, h: offset });
   }
   const line = pts
     .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
     .join(" ");
-  const area = `${line} L300,66 L0,66 Z`;
+  const area = `${line} L300,58 L0,58 Z`;
   const high = pts.reduce((a, b) => (b.m > a.m ? b : a), pts[0]);
   const low = pts.reduce((a, b) => (b.m < a.m ? b : a), pts[0]);
   return { line, area, now: pts[6], high, low };
@@ -97,44 +84,84 @@ export default function HKWatersDashboard() {
   const isDark = resolvedTheme !== "light";
 
   const mapHost = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const stationMarkersRef = useRef<Map<string, HTMLButtonElement>>(new Map());
   const catchMarkersRef = useRef<Marker[]>([]);
 
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileMapOpen, setMobileMapOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [quickLocation, setQuickLocation] = useState<
     { location: string; latitude: number; longitude: number } | undefined
   >(undefined);
-  const [selectedId, setSelectedId] = useState(HK_WATER_STATIONS[0].id);
-  const [offsetHours, setOffsetHours] = useState<0 | 3 | 6>(0);
-  const [flowRunning, setFlowRunning] = useState(true);
+  const [selectedId, setSelectedId] = useState(HK_COASTAL_STATIONS[0].id);
   const [showCatches, setShowCatches] = useState(true);
-  const [cardCollapsed, setCardCollapsed] = useState(false);
+  const [widgetCollapsed, setWidgetCollapsed] = useState(false);
   const [mapError, setMapError] = useState("");
   const [mapReady, setMapReady] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [loginBusy, setLoginBusy] = useState(false);
+  const [weather, setWeather] = useState<HKWeatherPayload>(fallbackHKOWeather);
+  const [weatherLoading, setWeatherLoading] = useState(true);
 
+  // Detect mobile viewport for dedicated thumb-friendly mobile layout
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  // Refresh clock every minute
   useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now()), 60_000);
     return () => clearInterval(id);
   }, []);
 
-  const targetMs = nowMs + offsetHours * 3_600_000;
-  const snapshots = useMemo(() => evaluateAllStations(targetMs), [targetMs]);
-  const snapshotsRef = useRef<StationCurrent[]>(snapshots);
+  // Fetch official HKO open weather data (cached server-side for 10 min)
   useEffect(() => {
-    snapshotsRef.current = snapshots;
-  }, [snapshots]);
+    let cancelled = false;
+    async function loadWeather() {
+      try {
+        const res = await fetch("/api/weather");
+        if (!res.ok) return;
+        const json = (await res.json()) as HKWeatherPayload;
+        if (!cancelled) setWeather(json);
+      } catch {
+        // Keep graceful fallback
+      } finally {
+        if (!cancelled) setWeatherLoading(false);
+      }
+    }
+    void loadWeather();
+    const timer = setInterval(() => void loadWeather(), 10 * 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
 
-  const selected =
-    snapshots.find((s) => s.station.id === selectedId) ?? snapshots[0];
+  const selectedReading =
+    weather.stations.find((s) => s.station.id === selectedId) ??
+    weather.stations[0];
+
+  const selectedStation = selectedReading.station;
+
+  const tideStation = useMemo(
+    () => getTideStationForCoastal(selectedStation),
+    [selectedStation],
+  );
+
+  const selectedTide = useMemo(
+    () => evaluateStationCurrent(tideStation, nowMs),
+    [tideStation, nowMs],
+  );
 
   const tideCurve = useMemo(
-    () => buildStationTideCurve(selected.station, targetMs),
-    [selected.station, targetMs],
+    () => buildStationTideCurve(tideStation, nowMs),
+    [tideStation, nowMs],
   );
 
   const mappedCatches = useMemo(() => {
@@ -142,10 +169,17 @@ export default function HKWatersDashboard() {
     return data.catches.filter((c) => catchMarkerKey(c) !== null);
   }, [user, data.catches]);
 
+  const recentCatches = useMemo(() => {
+    if (!user) return [];
+    return data.catches.slice(0, 3);
+  }, [user, data.catches]);
+
   const speciesCount = useMemo(
     () => new Set(data.catches.map((c) => c.speciesId)).size,
     [data.catches],
   );
+
+  const shouldMountMap = !isMobile || mobileMapOpen;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -156,7 +190,9 @@ export default function HKWatersDashboard() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
+  // Clean static Hong Kong MapLibre map (NO animated water current canvas)
   useEffect(() => {
+    if (!shouldMountMap) return;
     let disposed = false;
     const abort = new AbortController();
     const markers = stationMarkersRef.current;
@@ -186,13 +222,13 @@ export default function HKWatersDashboard() {
           container: mapHost.current,
           style: journalMapStyle(style, isDark),
           center: HK_CENTER,
-          zoom: 10.6,
-          minZoom: 9.4,
+          zoom: isMobile ? 9.8 : 10.6,
+          minZoom: 9.2,
           maxZoom: 14.5,
           maxBounds: HK_BOUNDS,
           dragRotate: false,
           locale: {
-            "Map.Title": "香港水域實時水流地圖",
+            "Map.Title": "香港沿岸天氣及釣點地圖",
             "NavigationControl.ZoomIn": "放大地圖",
             "NavigationControl.ZoomOut": "縮小地圖",
             "AttributionControl.ToggleAttribution": "地圖資料來源",
@@ -206,29 +242,25 @@ export default function HKWatersDashboard() {
         );
 
         markers.clear();
-        for (const item of snapshotsRef.current) {
+        for (const station of HK_COASTAL_STATIONS) {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "hk-station-pin";
-          btn.dataset.stationId = item.station.id;
-          btn.setAttribute("aria-pressed", String(item.station.id === selectedId));
-          btn.setAttribute(
-            "aria-label",
-            `${item.station.name} · ${item.speedKnots.toFixed(1)} 節 ${item.compassLabel}`,
-          );
-          btn.innerHTML = `<span class="hk-pin-arrow" aria-hidden="true">↑</span><span class="hk-pin-meta"><b>${item.station.name}</b><small>${item.speedKnots.toFixed(1)} kt</small></span>`;
+          btn.className = "hk-temp-pin";
+          btn.dataset.stationId = station.id;
+          btn.setAttribute("aria-pressed", String(station.id === selectedId));
+          btn.innerHTML = `<span class="hk-temp-pin-dot" aria-hidden="true"></span><b>${station.name}</b><small>--°</small>`;
           btn.addEventListener("click", () => {
-            setSelectedId(item.station.id);
-            setCardCollapsed(false);
+            setSelectedId(station.id);
+            setWidgetCollapsed(false);
             instance.easeTo({
-              center: [item.station.lng, item.station.lat],
-              duration: 420,
+              center: [station.lng, station.lat],
+              duration: 380,
             });
           });
           new M.Marker({ element: btn, anchor: "center" })
-            .setLngLat([item.station.lng, item.station.lat])
+            .setLngLat([station.lng, station.lat])
             .addTo(instance);
-          markers.set(item.station.id, btn);
+          markers.set(station.id, btn);
         }
 
         instance.on("load", () => {
@@ -237,7 +269,7 @@ export default function HKWatersDashboard() {
         if (instance.loaded()) setMapReady(true);
       } catch {
         if (!disposed) {
-          setMapError("底圖暫時未能載入，仍可於下方面板瀏覽各水道實時水流推算。");
+          setMapError("底圖暫時未能載入，仍可查看天文台實時天氣及潮汐。");
         }
       }
     }
@@ -253,24 +285,27 @@ export default function HKWatersDashboard() {
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDark]);
+  }, [isDark, shouldMountMap, isMobile]);
 
+  // Sync coastal temperature labels & active state on map pins
   useEffect(() => {
-    for (const item of snapshots) {
-      const btn = stationMarkersRef.current.get(item.station.id);
+    for (const reading of weather.stations) {
+      const btn = stationMarkersRef.current.get(reading.station.id);
       if (!btn) continue;
-      btn.setAttribute("aria-pressed", String(item.station.id === selectedId));
+      const active = reading.station.id === selectedId;
+      btn.setAttribute("aria-pressed", String(active));
+      const tempText =
+        reading.temperature !== null ? `${reading.temperature}°` : "--°";
       btn.setAttribute(
         "aria-label",
-        `${item.station.name} · ${item.speedKnots.toFixed(1)} 節 ${item.compassLabel}`,
+        `${reading.station.name} 實時氣溫 ${tempText}`,
       );
-      const arrow = btn.querySelector<HTMLElement>(".hk-pin-arrow");
-      const small = btn.querySelector<HTMLElement>(".hk-pin-meta small");
-      if (arrow) arrow.style.transform = `rotate(${item.bearingDeg}deg)`;
-      if (small) small.textContent = `${item.speedKnots.toFixed(1)} kt`;
+      const small = btn.querySelector<HTMLElement>("small");
+      if (small) small.textContent = tempText;
     }
-  }, [snapshots, selectedId, mapReady]);
+  }, [weather.stations, selectedId, mapReady]);
 
+  // Sync user's mapped catches onto map
   useEffect(() => {
     let cancelled = false;
     async function syncCatches() {
@@ -307,136 +342,16 @@ export default function HKWatersDashboard() {
     };
   }, [mappedCatches, showCatches, data.species, mapReady, isDark]);
 
-  // Bioluminescent water current streamline particle layer
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const host = mapHost.current;
-    const instance = mapRef.current;
-    if (!canvas || !host || !instance || !mapReady) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const particles: Particle[] = Array.from({ length: 220 }, spawnParticle);
-    let rafId = 0;
-
-    const syncSize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = host.clientWidth;
-      const h = host.clientHeight;
-      if (!w || !h) return;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-    };
-
-    const resetTrails = () => {
-      for (const p of particles) {
-        p.prevX = null;
-        p.prevY = null;
-      }
-      ctx.clearRect(0, 0, host.clientWidth, host.clientHeight);
-    };
-
-    syncSize();
-    const ro = new ResizeObserver(syncSize);
-    ro.observe(host);
-    instance.on("move", resetTrails);
-    instance.on("zoom", resetTrails);
-
-    const drawStaticVectors = () => {
-      const w = host.clientWidth;
-      const h = host.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-      const stroke = isDark ? "rgba(34, 211, 238, 0.65)" : "rgba(14, 116, 144, 0.48)";
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1.5;
-      for (const item of snapshotsRef.current) {
-        const pt = instance.project([item.station.lng, item.station.lat]);
-        const rad = (item.bearingDeg * Math.PI) / 180;
-        const len = 14 + item.speedKnots * 12;
-        const dx = Math.sin(rad) * len;
-        const dy = -Math.cos(rad) * len;
-        ctx.beginPath();
-        ctx.moveTo(pt.x - dx * 0.5, pt.y - dy * 0.5);
-        ctx.lineTo(pt.x + dx * 0.5, pt.y + dy * 0.5);
-        ctx.stroke();
-      }
-    };
-
-    if (reducedMotion || !flowRunning) {
-      drawStaticVectors();
-      return () => {
-        ro.disconnect();
-        instance.off("move", resetTrails);
-        instance.off("zoom", resetTrails);
-      };
+  function selectCoastalStation(stationId: string) {
+    setSelectedId(stationId);
+    const target = HK_COASTAL_STATIONS.find((s) => s.id === stationId);
+    if (target && mapRef.current) {
+      mapRef.current.easeTo({
+        center: [target.lng, target.lat],
+        duration: 380,
+      });
     }
-
-    const tick = () => {
-      const w = host.clientWidth;
-      const h = host.clientHeight;
-      if (w && h && !document.hidden) {
-        ctx.globalCompositeOperation = "destination-out";
-        ctx.fillStyle = "rgba(0, 0, 0, 0.075)";
-        ctx.fillRect(0, 0, w, h);
-        ctx.globalCompositeOperation = "source-over";
-
-        ctx.lineWidth = 1.45;
-        ctx.lineCap = "round";
-
-        for (let i = 0; i < particles.length; i++) {
-          let p = particles[i];
-          const vec = sampleCurrentVector(p.lng, p.lat, snapshotsRef.current);
-          p.lng += vec.u * 0.00054;
-          p.lat += vec.v * 0.00048;
-          p.age += 1;
-
-          const pt = instance.project([p.lng, p.lat]);
-          if (p.prevX !== null && p.prevY !== null) {
-            const alpha = Math.min(0.82, 0.22 + vec.speedKnots * 0.28);
-            const fast = vec.speedKnots >= 1.25;
-            ctx.strokeStyle = isDark
-              ? fast
-                ? `rgba(52, 211, 153, ${alpha.toFixed(2)})`
-                : `rgba(34, 211, 238, ${alpha.toFixed(2)})`
-              : `rgba(14, 116, 144, ${alpha.toFixed(2)})`;
-            ctx.beginPath();
-            ctx.moveTo(p.prevX, p.prevY);
-            ctx.lineTo(pt.x, pt.y);
-            ctx.stroke();
-          }
-
-          if (
-            p.age >= p.maxAge ||
-            pt.x < -20 ||
-            pt.x > w + 20 ||
-            pt.y < -20 ||
-            pt.y > h + 20
-          ) {
-            p = spawnParticle();
-            particles[i] = p;
-          } else {
-            p.prevX = pt.x;
-            p.prevY = pt.y;
-          }
-        }
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(rafId);
-      ro.disconnect();
-      instance.off("move", resetTrails);
-      instance.off("zoom", resetTrails);
-    };
-  }, [mapReady, flowRunning, isDark, snapshots]);
+  }
 
   async function handleLogin() {
     setLoginBusy(true);
@@ -447,8 +362,16 @@ export default function HKWatersDashboard() {
     }
   }
 
+  const displayTemp =
+    selectedReading.temperature ?? weather.temperature;
+  const updateLabel = weatherLoading
+    ? "載入天文台數據…"
+    : weather.live
+      ? `HKO ${formatWeatherUpdateTime(weather.updatedAt)}`
+      : "天文台離線";
+
   return (
-    <div className="hk-dashboard">
+    <div className={`hk-dashboard${isMobile ? " is-mobile-home" : ""}`}>
       <header className="fl-topbar">
         <div className="fl-topbar-left">
           <button
@@ -607,205 +530,415 @@ export default function HKWatersDashboard() {
         </div>
       </aside>
 
-      <main className="hk-map-stage">
-        <div ref={mapHost} className="hk-map" aria-label="香港實時水流動向地圖" />
-        <canvas ref={canvasRef} className="hk-current-canvas" aria-hidden="true" />
+      {/* ================================================================
+          DESKTOP VIEW: Clean Static HK Map + Compact Top-Right Weather Bento
+          ================================================================ */}
+      {!isMobile ? (
+        <main className="hk-map-stage">
+          <div ref={mapHost} className="hk-map" aria-label="香港沿岸氣溫與釣點地圖" />
 
-        {mapError && (
-          <div className="hk-map-error" role="status">
-            {mapError}
-          </div>
-        )}
-
-        <div className="hk-dock-bar" role="region" aria-label="水流時間及顯示控制">
-          <div className="hk-clock">
-            <span className="hk-live-dot" aria-hidden="true" />
-            <strong>{formatHKTime(targetMs)}</strong>
-            <small>HKT</small>
-          </div>
-          <div className="hk-offset-group" role="group" aria-label="預報時間切換">
-            {([0, 3, 6] as const).map((h) => (
-              <button
-                key={h}
-                type="button"
-                aria-pressed={offsetHours === h}
-                onClick={() => setOffsetHours(h)}
-              >
-                {h === 0 ? "實時" : `+${h}h`}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="hk-flow-toggle"
-            aria-pressed={flowRunning}
-            onClick={() => setFlowRunning((v) => !v)}
-          >
-            {flowRunning ? <Pause size={13} /> : <Play size={13} />}
-            <span>{flowRunning ? "流線動態" : "已暫停"}</span>
-          </button>
-          {user && mappedCatches.length > 0 && (
-            <button
-              type="button"
-              className="hk-flow-toggle"
-              aria-pressed={showCatches}
-              onClick={() => setShowCatches((v) => !v)}
-            >
-              <MapPin size={13} />
-              <span>漁獲 ({mappedCatches.length})</span>
-            </button>
+          {mapError && (
+            <div className="hk-map-error" role="status">
+              {mapError}
+            </div>
           )}
-        </div>
 
-        {/* Flighty-inspired Frosted Glass Telemetry HUD */}
-        <section
-          className={`hk-station-card${cardCollapsed ? " is-collapsed" : ""}`}
-          aria-label="香港水域水流動向詳情"
-        >
-          <div className="hk-station-head">
-            <div>
-              <span className="hk-station-channel">
-                {selected.station.channel} · {selected.station.lat.toFixed(2)}°N,{" "}
-                {selected.station.lng.toFixed(2)}°E
-              </span>
-              <h1>{selected.station.name}</h1>
-            </div>
-            <div className="hk-station-head-right">
-              <span className="hk-phase-tag">{selected.phase}</span>
+          {user && mappedCatches.length > 0 && (
+            <div className="hk-map-topleft">
               <button
                 type="button"
-                className="hk-collapse-btn"
-                aria-label={cardCollapsed ? "展開水域面板" : "收合水域面板"}
-                onClick={() => setCardCollapsed((v) => !v)}
+                className="hk-flow-toggle"
+                aria-pressed={showCatches}
+                onClick={() => setShowCatches((v) => !v)}
               >
-                {cardCollapsed ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                <MapPin size={13} />
+                <span>我的漁獲 ({mappedCatches.length})</span>
               </button>
             </div>
-          </div>
+          )}
 
-          {!cardCollapsed && (
-            <>
-              <div className="hk-tide-curve" aria-label="24 小時潮汐推算曲線">
-                <div className="hk-tide-curve-meta">
-                  <span>24H TIDE CURVE</span>
-                  <small>
-                    高 {tideCurve.high.m.toFixed(2)}m · 低 {tideCurve.low.m.toFixed(2)}m
-                  </small>
-                </div>
-                <svg viewBox="0 0 300 66" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="hk-curve-fill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--fl-cyan)" stopOpacity="0.3" />
-                      <stop offset="100%" stopColor="var(--fl-cyan)" stopOpacity="0" />
-                    </linearGradient>
-                    <linearGradient id="hk-curve-stroke" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="var(--fl-cyan)" />
-                      <stop offset="100%" stopColor="var(--fl-emerald)" />
-                    </linearGradient>
-                  </defs>
-                  <path d={tideCurve.area} fill="url(#hk-curve-fill)" />
-                  <path
-                    d={tideCurve.line}
-                    fill="none"
-                    stroke="url(#hk-curve-stroke)"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <line
-                    x1={tideCurve.now.x}
-                    y1="6"
-                    x2={tideCurve.now.x}
-                    y2="64"
-                    stroke="var(--fl-cyan)"
-                    strokeWidth="1"
-                    strokeDasharray="2 3"
-                    opacity="0.55"
-                  />
-                  <circle
-                    cx={tideCurve.now.x}
-                    cy={tideCurve.now.y}
-                    r="3.8"
-                    fill="var(--fl-cyan)"
-                  />
-                </svg>
+          {/* Compact Top-Right HKO Weather & Tide Bento Widget */}
+          <aside
+            className={`hk-weather-corner${widgetCollapsed ? " is-collapsed" : ""}`}
+            aria-label="香港天文台實時天氣及潮汐小卡"
+          >
+            <div className="hk-corner-head">
+              <div className="hk-corner-source">
+                <span className={`hk-live-dot${weather.live ? "" : " is-offline"}`} aria-hidden="true" />
+                <span>{updateLabel}</span>
               </div>
+              <button
+                type="button"
+                className="hk-corner-toggle"
+                aria-label={widgetCollapsed ? "展開天氣小卡" : "收合天氣小卡"}
+                onClick={() => setWidgetCollapsed((v) => !v)}
+              >
+                {widgetCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+              </button>
+            </div>
 
-              <dl className="hk-metrics-grid">
+            <div className="hk-corner-summary">
+              <div className="hk-corner-temp">
+                <strong>{displayTemp !== null ? `${displayTemp}°` : "--°"}</strong>
                 <div>
-                  <dt>流速</dt>
-                  <dd>
-                    <strong>{selected.speedKnots.toFixed(2)}</strong>
-                    <small>kt</small>
-                  </dd>
+                  <b>{selectedStation.name}</b>
+                  <small>{selectedStation.region}</small>
                 </div>
-                <div>
-                  <dt>流向</dt>
-                  <dd>
-                    <Navigation
-                      size={13}
-                      style={{ transform: `rotate(${selected.bearingDeg}deg)` }}
-                      aria-hidden="true"
+              </div>
+              <div className="hk-corner-pills">
+                {weather.humidity !== null && (
+                  <span title="相對濕度">
+                    <Droplets size={11} aria-hidden="true" />
+                    {weather.humidity}%
+                  </span>
+                )}
+                {weather.uvIndex !== null && (
+                  <span title="紫外線指數">
+                    <Sun size={11} aria-hidden="true" />
+                    UV {weather.uvIndex}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Active HKO Warnings or All-Clear */}
+            {weather.warnings.length > 0 ? (
+              <div className="hk-warning-strip is-alert" role="status">
+                <AlertTriangle size={12} aria-hidden="true" />
+                <span>{weather.warnings.map((w) => w.name).join(" · ")}</span>
+              </div>
+            ) : (
+              <div className="hk-warning-strip">
+                <ShieldCheck size={12} aria-hidden="true" />
+                <span>現時無生效天氣警告</span>
+              </div>
+            )}
+
+            {!widgetCollapsed && (
+              <>
+                {/* Compact Tide Sparkline */}
+                <div className="hk-corner-tide">
+                  <div className="hk-corner-tide-row">
+                    <span>
+                      潮汐 · <b>{selectedTide.tideMeters.toFixed(2)}m</b>
+                    </span>
+                    <span className="hk-phase-tag">{selectedTide.phase}</span>
+                  </div>
+                  <svg viewBox="0 0 300 58" aria-label="24 小時潮汐參考曲線">
+                    <defs>
+                      <linearGradient id="hk-mini-fill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--fl-cyan)" stopOpacity="0.28" />
+                        <stop offset="100%" stopColor="var(--fl-cyan)" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <path d={tideCurve.area} fill="url(#hk-mini-fill)" />
+                    <path
+                      d={tideCurve.line}
+                      fill="none"
+                      stroke="var(--fl-cyan)"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
                     />
-                    <strong>{selected.compassLabel}</strong>
-                    <small>{selected.bearingDeg}°</small>
-                  </dd>
+                    <circle
+                      cx={tideCurve.now.x}
+                      cy={tideCurve.now.y}
+                      r="3.2"
+                      fill="var(--fl-cyan)"
+                    />
+                  </svg>
                 </div>
-                <div>
-                  <dt>推算潮高</dt>
-                  <dd>
-                    <strong>{selected.tideMeters.toFixed(2)}</strong>
-                    <small>m CD</small>
-                  </dd>
-                </div>
-                <div>
-                  <dt>水況參考</dt>
-                  <dd>
-                    <strong>{selected.conditionLabel}</strong>
-                  </dd>
-                </div>
-              </dl>
 
-              <div className="hk-station-chips" role="list" aria-label="快速切換香港水域">
-                {snapshots.map((item) => (
+                {/* Coastal Station Quick Switcher */}
+                <div className="hk-corner-stations" role="list" aria-label="切換沿海測站">
+                  {weather.stations.map((item) => (
+                    <button
+                      key={item.station.id}
+                      type="button"
+                      className={item.station.id === selectedStation.id ? "is-active" : ""}
+                      onClick={() => selectCoastalStation(item.station.id)}
+                    >
+                      <span>{item.station.name}</span>
+                      <small>
+                        {item.temperature !== null ? `${item.temperature}°` : "--"}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+
+                {weather.forecastDesc && (
+                  <p className="hk-corner-forecast" title={weather.forecastDesc}>
+                    {weather.forecastDesc}
+                  </p>
+                )}
+
+                {user && (
+                  <button
+                    type="button"
+                    className="hk-quick-log-btn"
+                    onClick={() => {
+                      setQuickLocation({
+                        location: selectedStation.name,
+                        latitude: selectedStation.lat,
+                        longitude: selectedStation.lng,
+                      });
+                      setAdding(true);
+                    }}
+                  >
+                    <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
+                    於「{selectedStation.name}」快速記錄
+                  </button>
+                )}
+              </>
+            )}
+          </aside>
+        </main>
+      ) : (
+        /* ================================================================
+           MOBILE VIEW: One-Thumb User-Friendly Vertical Weather & Tide Home
+           ================================================================ */
+        <main className="hk-mobile-home">
+          {/* 1. Live HKO Weather Hero Card */}
+          <section className="hk-m-hero" aria-label="香港天文台實時天氣">
+            <div className="hk-m-hero-top">
+              <span className="hk-corner-source">
+                <span className={`hk-live-dot${weather.live ? "" : " is-offline"}`} aria-hidden="true" />
+                <span>{updateLabel}</span>
+              </span>
+              <span className="hk-m-region-pill">{selectedStation.region}</span>
+            </div>
+
+            <div className="hk-m-hero-main">
+              <div className="hk-m-temp-block">
+                <h1>{displayTemp !== null ? `${displayTemp}°` : "--°"}</h1>
+                <div>
+                  <strong>{selectedStation.name}</strong>
+                  <small>香港天文台實時氣溫</small>
+                </div>
+              </div>
+              <div className="hk-m-metrics">
+                <div>
+                  <Droplets size={14} aria-hidden="true" />
+                  <span>{weather.humidity !== null ? `${weather.humidity}%` : "--"}</span>
+                  <small>濕度</small>
+                </div>
+                <div>
+                  <Sun size={14} aria-hidden="true" />
+                  <span>{weather.uvIndex !== null ? weather.uvIndex : "--"}</span>
+                  <small>紫外線</small>
+                </div>
+                <div>
+                  <Waves size={14} aria-hidden="true" />
+                  <span>{selectedTide.tideMeters.toFixed(1)}m</span>
+                  <small>{selectedTide.phase}</small>
+                </div>
+              </div>
+            </div>
+
+            {weather.warnings.length > 0 ? (
+              <div className="hk-warning-strip is-alert" role="status">
+                <AlertTriangle size={14} aria-hidden="true" />
+                <span>{weather.warnings.map((w) => w.name).join(" · ")}</span>
+              </div>
+            ) : (
+              <div className="hk-warning-strip">
+                <ShieldCheck size={14} aria-hidden="true" />
+                <span>現時無生效天氣警告，適合參考出釣</span>
+              </div>
+            )}
+
+            {weather.forecastDesc && (
+              <p className="hk-m-forecast">{weather.forecastDesc}</p>
+            )}
+          </section>
+
+          {/* 2. Horizontal One-Thumb Coastal Station Strip */}
+          <section className="hk-m-section" aria-label="沿海測站氣溫">
+            <div className="hk-m-section-head">
+              <h2>
+                <Thermometer size={14} aria-hidden="true" />
+                各區沿岸測站
+              </h2>
+              <small>左右滑動切換</small>
+            </div>
+            <div className="hk-m-station-strip">
+              {weather.stations.map((item) => {
+                const active = item.station.id === selectedStation.id;
+                return (
                   <button
                     key={item.station.id}
                     type="button"
-                    className={item.station.id === selected.station.id ? "is-active" : ""}
-                    onClick={() => {
-                      setSelectedId(item.station.id);
-                      mapRef.current?.easeTo({
-                        center: [item.station.lng, item.station.lat],
-                        duration: 420,
-                      });
-                    }}
+                    className={`hk-m-station-chip${active ? " is-active" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => selectCoastalStation(item.station.id)}
                   >
                     <span>{item.station.name}</span>
-                    <small>{item.speedKnots.toFixed(1)}</small>
+                    <strong>
+                      {item.temperature !== null ? `${item.temperature}°` : "--°"}
+                    </strong>
                   </button>
-                ))}
-              </div>
+                );
+              })}
+            </div>
+          </section>
 
-              {user && (
-                <button
-                  type="button"
-                  className="hk-quick-log-btn"
-                  onClick={() => {
-                    setQuickLocation({
-                      location: selected.station.name,
-                      latitude: selected.station.lat,
-                      longitude: selected.station.lng,
-                    });
-                    setAdding(true);
-                  }}
-                >
-                  <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
-                  於「{selected.station.name}」快速記錄漁獲
-                </button>
-              )}
-            </>
+          {/* 3. Selected Station Tide Curve + Quick Log CTA */}
+          <section className="hk-m-card" aria-label="潮汐曲線與快速記錄">
+            <div className="hk-corner-tide-row">
+              <div>
+                <span className="hk-m-card-eyebrow">24H TIDE · {selectedStation.name}</span>
+                <strong className="hk-m-tide-val">
+                  {selectedTide.tideMeters.toFixed(2)} m
+                  <small>
+                    高 {tideCurve.high.m.toFixed(1)}m · 低 {tideCurve.low.m.toFixed(1)}m
+                  </small>
+                </strong>
+              </div>
+              <span className="hk-phase-tag">{selectedTide.phase}</span>
+            </div>
+            <div className="hk-m-tide-svg">
+              <svg viewBox="0 0 300 58" aria-hidden="true">
+                <defs>
+                  <linearGradient id="hk-mobile-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--fl-cyan)" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="var(--fl-cyan)" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d={tideCurve.area} fill="url(#hk-mobile-fill)" />
+                <path
+                  d={tideCurve.line}
+                  fill="none"
+                  stroke="var(--fl-cyan)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx={tideCurve.now.x}
+                  cy={tideCurve.now.y}
+                  r="3.8"
+                  fill="var(--fl-cyan)"
+                />
+              </svg>
+            </div>
+            {user ? (
+              <button
+                type="button"
+                className="hk-m-primary-cta"
+                onClick={() => {
+                  setQuickLocation({
+                    location: selectedStation.name,
+                    latitude: selectedStation.lat,
+                    longitude: selectedStation.lng,
+                  });
+                  setAdding(true);
+                }}
+              >
+                <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                於「{selectedStation.name}」快速記錄漁獲
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="hk-m-primary-cta"
+                disabled={loginBusy || loading || !config?.firebase}
+                onClick={() => void handleLogin()}
+              >
+                <LogIn size={16} strokeWidth={2} aria-hidden="true" />
+                {loginBusy ? "登入中…" : "Google 登入開始記錄漁獲"}
+              </button>
+            )}
+          </section>
+
+          {/* 4. Collapsible Clean Map Preview (doesn't hijack scroll) */}
+          <section className="hk-m-card" aria-label="香港測站地圖預覽">
+            <div className="hk-m-map-head">
+              <button
+                type="button"
+                className="hk-m-map-toggle"
+                aria-expanded={mobileMapOpen}
+                onClick={() => setMobileMapOpen((v) => !v)}
+              >
+                <MapIcon size={15} aria-hidden="true" />
+                <span>{mobileMapOpen ? "收起香港地圖" : "展開香港沿岸地圖"}</span>
+                {mobileMapOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              <Link href="/map" className="hk-m-link">
+                釣獲地圖 <ArrowUpRight size={13} />
+              </Link>
+            </div>
+            {mobileMapOpen && (
+              <div className="hk-m-map-wrap">
+                <div ref={mapHost} className="hk-map" aria-label="香港沿岸氣溫地圖" />
+                {mapError && <p className="hk-m-map-err">{mapError}</p>}
+              </div>
+            )}
+          </section>
+
+          {/* 5. Recent Catches Quick Glance */}
+          {user && recentCatches.length > 0 && (
+            <section className="hk-m-card" aria-label="最近漁獲">
+              <div className="hk-m-section-head">
+                <h2>最近漁獲</h2>
+                <Link href="/journal" className="hk-m-link">
+                  全部 ({data.catches.length}) <ArrowUpRight size={13} />
+                </Link>
+              </div>
+              <div className="hk-m-recent-list">
+                {recentCatches.map((item) => {
+                  const sp = data.species.find((s) => s.id === item.speciesId);
+                  return (
+                    <Link
+                      key={item.id}
+                      href={`/catches/${item.id}`}
+                      className="hk-m-recent-row"
+                    >
+                      <div>
+                        <b>{sp ? speciesName(sp) : "未命名魚種"}</b>
+                        <small>{item.location || "未填地點"}</small>
+                      </div>
+                      <span>{item.length ? `${item.length} cm` : "查看"}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
           )}
-        </section>
-      </main>
+
+          {/* Fixed Bottom Mobile Dock for One-Thumb Navigation */}
+          <div className="fl-mobile-dock">
+            {user && (
+              <button
+                type="button"
+                className="fl-mobile-add"
+                aria-label="新增漁獲"
+                onClick={() => {
+                  setQuickLocation(undefined);
+                  setAdding(true);
+                }}
+              >
+                <Plus size={22} strokeWidth={2} aria-hidden="true" />
+              </button>
+            )}
+            <nav className="fl-mobile-nav" aria-label="手機主要導覽">
+              {NAV_ITEMS.map(({ href, label, Icon }) => {
+                const active = href === "/";
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-label={label}
+                    aria-current={active ? "page" : undefined}
+                    className={"fl-nav-link" + (active ? " is-active" : "")}
+                  >
+                    {active && <span className="fl-nav-indicator" aria-hidden="true" />}
+                    <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        </main>
+      )}
 
       {adding && (
         <AddCatch
