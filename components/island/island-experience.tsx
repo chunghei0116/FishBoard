@@ -25,6 +25,7 @@ import {
 import { stations, type StationId, type Point } from "@/lib/island-world";
 import { IslandJoystick } from "./island-joystick";
 import { useFishLog } from "@/components/fishlog/provider";
+import { FishboardLogo } from "@/components/fishlog/brand-logo";
 
 const Popup = lazy(() => import("./island-popup").then((m) => ({ default: m.IslandPopup })));
 const Scene = lazy(() => import("./island-scene"));
@@ -94,9 +95,7 @@ export default function IslandExperience() {
       )}
       <header className="island-header">
         <Link href="/" className="island-brand">
-          <span className="island-brand-icon">
-            <Fish size={20} />
-          </span>
+          <FishboardLogo size={34} />
           <span>
             Fishboard<small>釣魚日和 · 潮汐手帖</small>
           </span>

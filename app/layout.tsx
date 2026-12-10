@@ -17,7 +17,16 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Fishboard · 釣魚日誌",
   description: "手機優先的香港個人釣魚日誌，十幾秒記低每一尾漁獲與魚種圖鑑。",
-  icons: { icon: "/favicon.svg" },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({

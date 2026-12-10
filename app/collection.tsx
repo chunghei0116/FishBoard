@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Fish, Plus, BookOpen, Upload, Sparkles, LoaderCircle, ArrowRight, Pause, Play, Waves, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import Link from 'next/link';
+import { FishboardLogo } from '@/components/fishlog/brand-logo';
 import Aquarium, { type AquariumFish } from './aquarium';
 
 type Catch = AquariumFish & { date: string; x: number; y: number; source?: string };
@@ -91,7 +92,7 @@ export default function Collection() {
 
   return <><main className="fish-room">
     <header className="room-header">
-      <Link href="/" className="room-brand"><span className="room-brand-icon"><Fish size={24} strokeWidth={1.6}/></span><span>釣魚日和<small>TSURI BIYORI</small></span></Link>
+      <Link href="/" className="room-brand"><FishboardLogo size={32} /><span>釣魚日和<small>TSURI BIYORI</small></span></Link>
       <nav aria-label="收藏室"><span className="room-nav-active"><Waves size={16}/> 保管箱</span><button className="quiet-button" onClick={() => setAtlas(true)}><BookOpen size={16}/> 魚類圖鑑 <span className="nav-count">{items.length}</span></button></nav>
     </header>
     <section className="aquarium-workspace" aria-labelledby="room-title" aria-busy={!loaded}>

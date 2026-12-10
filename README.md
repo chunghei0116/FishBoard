@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="public/icon-512.png" alt="Fishboard 釣魚日和 Project Icon" width="72" height="72" />
+</p>
+
 # Fishboard · 釣魚日和
 
 以藍白色系呈現的私人釣魚日誌。記下每次漁獲、收藏像素魚種、重訪釣獲地點，並保存自己的 Three.js 釣組配置。支援桌面、手機及深淺色主題。

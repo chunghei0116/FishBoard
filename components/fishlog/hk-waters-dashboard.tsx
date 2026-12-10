@@ -24,6 +24,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useFishLog } from "./provider";
+import { FishboardLogo } from "./brand-logo";
 import { ThemeSwitch } from "./theme";
 import PokegearMobileHome from "./pokegear-mobile-home";
 import { HpProgressBar, TypeBadge, computeTrainerStats } from "./hgss-ui";
@@ -394,9 +395,7 @@ export default function HKWatersDashboard() {
               {menuOpen ? <X size={18} strokeWidth={2.2} /> : <Menu size={18} strokeWidth={2.2} />}
             </button>
             <Link href="/" className="fl-brand" aria-label="Fishboard 心金釣魚日誌首頁">
-              <span className="fl-brand-mark">
-                <Fish size={17} strokeWidth={2.2} aria-hidden="true" />
-              </span>
+              <FishboardLogo size={28} />
               <span>
                 <b>FISHBOARD</b>
                 <small>JOHTO ANGLER</small>

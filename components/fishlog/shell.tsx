@@ -9,6 +9,7 @@ import { updateAddVisibility } from "@/lib/mobile-navigation";
 import { useFishLog } from "./provider";
 import { useContentPath } from "./content-navigation";
 import { ThemeSwitch } from "./theme";
+import { FishboardLogo } from "./brand-logo";
 import Landing from "./landing";
 
 const AddCatch = dynamic(() => import("./add-catch"), { ssr: false });
@@ -77,7 +78,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <div className="fl-shell fl-shell-guest">
         <header className="fl-guest-header">
           <Link href="/" className="fl-guest-brand" aria-label="Fishboard 釣魚日誌">
-            <Fish size={18} strokeWidth={2} aria-hidden="true" />
+            <FishboardLogo size={24} />
             <span>Fishboard</span>
           </Link>
           <ThemeSwitch />
@@ -98,7 +99,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <header className="fl-desktop-topbar">
           <div className="fl-desktop-topbar-inner">
             <Link href="/" className="fl-desktop-brand">
-              <Fish size={18} strokeWidth={2} aria-hidden="true" />
+              <FishboardLogo size={24} />
               <span>釣魚日誌</span>
             </Link>
             <nav className="fl-desktop-tabs" aria-label="主要導覽">

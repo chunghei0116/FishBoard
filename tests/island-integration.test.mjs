@@ -31,6 +31,8 @@ const mocks = {
   "./provider": "export function useFishLog(){return globalThis.islandTest}",
   "@/components/fishlog/provider": "export function useFishLog(){return globalThis.islandTest}",
   "./theme": "export function ThemeSwitch(){return null}",
+  "./brand-logo": "export function FishboardLogo(){return null}",
+  "@/components/fishlog/brand-logo": "export function FishboardLogo(){return null}",
   "./landing": `import {createElement as h} from '${import.meta.resolve("react")}'; export default function Landing(){return h('p',{},'原有登入頁')}`,
   "framer-motion": `import {createElement as h} from '${import.meta.resolve("react")}'; export const useReducedMotion=()=>false;export const motion=new Proxy({},{get:(_,tag)=>({children,initial,animate,transition,layoutId,...props})=>h(tag,props,children)});`,
   "./pixel-fish": `import {createElement as h} from '${import.meta.resolve("react")}';export default function PixelFish({species}){return h('img',{src:species.pixelImage,alt:species.chineseName})}`,
