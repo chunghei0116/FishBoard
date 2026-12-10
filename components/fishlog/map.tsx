@@ -6,7 +6,6 @@ import { useTheme } from "next-themes";
 import { journalMapStyle } from "@/lib/map-style";
 import { useFishLog } from "./provider";
 import { CatchRows } from "./catch-log";
-import { RetroCard, TypeBadge } from "./hgss-ui";
 import { sortCatches, catchMarkerKey, speciesName } from "@/lib/fish-log";
 import { HK_WATER_STATIONS, evaluateStationCurrent } from "@/lib/hk-currents";
 import { X, MapPin, Waves } from "lucide-react";
@@ -244,9 +243,9 @@ export default function CatchMap() {
           <div className="fl-section-header fl-map-results">
             <div>
               {selectedRoute && (
-                <TypeBadge tone="gold" className="mb-1">
+                <span className="fl-tag-chip mb-1">
                   {selectedRoute.routeCode}
-                </TypeBadge>
+                </span>
               )}
               <h2>
                 {selectedLocation
@@ -270,17 +269,17 @@ export default function CatchMap() {
             )}
           </div>
 
-          <RetroCard variant="ocean" className="mb-3 !p-3">
+          <div className="fl-list-card mb-3 p-3">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-bold">
+              <span className="inline-flex items-center gap-1.5 font-semibold">
                 <Waves size={14} aria-hidden="true" />
                 鄰近水道 · {spotSummary.tide.station.name}
               </span>
-              <TypeBadge tone="water">
+              <span className="fl-tag-chip">
                 {spotSummary.tide.phase} {spotSummary.tide.tideMeters.toFixed(1)}m
-              </TypeBadge>
+              </span>
             </div>
-          </RetroCard>
+          </div>
 
           {records.length > 0 && (
             <dl className="fl-spot-stats">
