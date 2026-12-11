@@ -8,9 +8,9 @@ const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
 export const THEME_OPTIONS = [
-  { id: "light", label: "純白極簡" },
-  { id: "warm", label: "暖紙手帳" },
-  { id: "dark", label: "低調霧黑" },
+  { id: "light", label: "海霧冷白" },
+  { id: "warm", label: "海岸岩紙" },
+  { id: "dark", label: "深海夜航" },
 ] as const;
 
 export function JournalTheme({ children }: { children: React.ReactNode }) {
@@ -38,7 +38,7 @@ export function ThemeSwitch() {
   const current = mounted ? theme || "light" : "light";
   const next = current === "light" ? "warm" : current === "warm" ? "dark" : "light";
   const label =
-    current === "dark" ? "低調霧黑" : current === "warm" ? "暖紙手帳" : "純白極簡";
+    current === "dark" ? "深海夜航" : current === "warm" ? "海岸岩紙" : "海霧冷白";
 
   return (
     <button

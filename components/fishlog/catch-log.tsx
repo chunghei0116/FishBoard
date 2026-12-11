@@ -1,7 +1,8 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import type { Catch, Species } from "@/data/types";
 import {
   buildSpeciesRecordPins,
@@ -35,7 +36,7 @@ export function CatchRows({
 }) {
   return (
     <div className="fl-catch-list">
-      {catches.map((c) => {
+      {catches.map((c, index) => {
         const fish = species.find((s) => s.id === c.speciesId);
         if (!fish) return null;
         const metrics = [
@@ -49,7 +50,12 @@ export function CatchRows({
           .join(" · ");
 
         return (
-          <Link href={`/catches/${c.id}`} className="fl-catch-row" key={c.id}>
+          <Link
+            href={`/catches/${c.id}`}
+            className="fl-catch-row"
+            key={c.id}
+            style={{ "--row-index": Math.min(index, 8) } as CSSProperties}
+          >
             <div className="fl-catch-thumb">
               {c.photo ? (
                 <img
@@ -63,10 +69,15 @@ export function CatchRows({
               )}
             </div>
             <div className="fl-catch-meta">
-              <h2 className="fl-catch-title">{speciesName(fish)}</h2>
-              {metrics && <span className="fl-catch-metrics">{metrics}</span>}
+              <div className="fl-catch-top">
+                <h2 className="fl-catch-title">{speciesName(fish)}</h2>
+                {metrics && <span className="fl-catch-metrics">{metrics}</span>}
+              </div>
               <span className="fl-catch-sub">{subline}</span>
             </div>
+            <span className="fl-catch-chevron" aria-hidden="true">
+              <ChevronRight size={15} strokeWidth={1.7} />
+            </span>
           </Link>
         );
       })}
@@ -74,16 +85,16 @@ export function CatchRows({
   );
 }
 
-const CORK_TACK_COLORS = ["#D4A13E", "#C14B43", "#3E7C76", "#46688F"];
+const SPECIMEN_PIN_COLORS = ["#1A4B8C", "#2E627A", "#465D75", "#1F426B"];
 
 function pinTiltDeg(speciesId: string, isLongest: boolean) {
-  if (isLongest) return -0.5;
+  if (isLongest) return -0.4;
   let hash = 0;
   for (let i = 0; i < speciesId.length; i++) {
     hash = (hash * 31 + speciesId.charCodeAt(i)) % 997;
   }
   const normalized = (hash % 11) / 10 - 0.5; // -0.5 .. +0.5
-  return Number((normalized * 4.4).toFixed(2));
+  return Number((normalized * 3.2).toFixed(2));
 }
 
 function TrophyCorkboard({
@@ -109,7 +120,7 @@ function TrophyCorkboard({
     >
       <div className="fl-corkboard-head">
         <div>
-          <h2 id="corkboard-title">戰利品水松板</h2>
+          <h2 id="corkboard-title">個人紀錄標本板</h2>
           <p>
             {isFiltered
               ? "目前篩選魚種最長紀錄 · 按實際體長比例"
@@ -127,8 +138,8 @@ function TrophyCorkboard({
             {pins.map((pin, index) => {
               const name = speciesName(pin.species);
               const tackColor = pin.isLongestOverall
-                ? "#D4A13E"
-                : CORK_TACK_COLORS[(index + 1) % CORK_TACK_COLORS.length];
+                ? "#1A4B8C"
+                : SPECIMEN_PIN_COLORS[(index + 1) % SPECIMEN_PIN_COLORS.length];
               const tilt = pinTiltDeg(pin.species.id, pin.isLongestOverall);
               const lengthText = pin.length ? `${pin.length} cm` : "未記長度";
 
@@ -254,7 +265,7 @@ export default function CatchLog({
             aria-expanded={showFilters || hasActiveFilter}
             onClick={() => setShowFilters((v) => !v)}
           >
-            <SlidersHorizontal size={13} aria-hidden="true" />
+            <SlidersHorizontal size={13} strokeWidth={1.7} aria-hidden="true" />
             <span>篩選</span>
           </button>
         )}
@@ -263,7 +274,7 @@ export default function CatchLog({
       {(showFilters || hasActiveFilter) && catches.length > 0 && (
         <div className="fl-log-controls">
           <label className="fl-search-box">
-            <Search size={16} aria-hidden="true" />
+            <Search size={16} strokeWidth={1.7} aria-hidden="true" />
             <input
               type="search"
               aria-label="搜尋漁獲"
@@ -328,7 +339,7 @@ export default function CatchLog({
                 setQuery("");
               }}
             >
-              <X size={13} aria-hidden="true" />
+              <X size={13} strokeWidth={1.7} aria-hidden="true" />
               <span>清除</span>
             </button>
           </div>
@@ -341,6 +352,17 @@ export default function CatchLog({
 
       {!filtered.length && (
         <div className="fl-empty">
+          {!catches.length && (
+            <div className="fl-empty-art">
+              <Image
+                src="/images/editorial/seabream-gyotaku.jpg"
+                alt="黑鯛當代魚拓版畫插圖"
+                width={1200}
+                height={900}
+                unoptimized
+              />
+            </div>
+          )}
           <h2>
             {catches.length ? "找不到符合條件的漁獲" : "還未有漁獲記錄"}
           </h2>

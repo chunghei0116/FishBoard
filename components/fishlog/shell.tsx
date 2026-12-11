@@ -165,7 +165,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             onFocus={() => setScrollVisibility({ path, hidden: false })}
             onClick={() => setAdding(true)}
           >
-            <Plus size={18} strokeWidth={2.3} aria-hidden="true" />
+            <span className="fl-fab-disc" aria-hidden="true">
+              <Plus size={16} strokeWidth={2.3} />
+            </span>
             <span>記錄漁獲</span>
           </motion.button>
         </div>
